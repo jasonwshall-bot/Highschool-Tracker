@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Local Data Store & Sensitive Credentials
+# Keep your real Gmail credentials and scanned emails safe on your machine!
+data/store.json
+.env
+.env.local
+.env.*.local
+
+# Scratch and Temporary Development Files
+scratch_*
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

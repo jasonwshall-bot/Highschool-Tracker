@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family High School Hub | Simon & Josie</title>
+  <meta name="description" content="High School Email Monitor and Parent/Student Academic Dashboard for Simon (Grade 9) and Josie (Grade 11)">
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="theme-dark">
+  <!-- Main Container -->
+  <div class="app-shell">
+    
+    <!-- Top Navigation Bar -->
+    <header class="top-nav" id="main-header">
+      <div class="nav-left">
+        <div class="brand-badge">
+          <span class="brand-icon">🛡️</span>
+          <div>
+            <h1 class="brand-title">Erin District High School Hub</h1>
+            <p class="brand-subtitle">Upper Grand District School Board • Home of the Raiders</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center View Switcher -->
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-tab active" id="tab-parent" data-view="parent">
+          <span class="tab-icon">👨‍👩‍👧‍👦</span>
+          <span class="tab-label">Parent Command</span>
+        </button>
+        <button class="nav-tab" id="tab-simon" data-view="simon">
+          <span class="tab-icon">🎒</span>
+          <span class="tab-label">Simon (Gr 9)</span>
+          <span class="tab-counter count-simon" id="counter-simon">0</span>
+        </button>
+        <button class="nav-tab" id="tab-josie" data-view="josie">
+          <span class="tab-icon">🔬</span>
+          <span class="tab-label">Josie (Gr 11)</span>
+          <span class="tab-counter count-josie" id="counter-josie">0</span>
+        </button>
+        <button class="nav-tab" id="tab-calendar" data-view="calendar">
+          <span class="tab-icon">📅</span>
+          <span class="tab-label">Schedule</span>
+        </button>
+        <button class="nav-tab" id="tab-emails" data-view="emails">
+          <span class="tab-icon">✉️</span>
+          <span class="tab-label">Teacher Emails</span>
+          <span class="tab-counter" id="counter-emails">0</span>
+        </button>
+        <button class="nav-tab" id="tab-settings" data-view="settings">
+          <span class="tab-icon">⚙️</span>
+          <span class="tab-label">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Sync, Quick Ingest, Calendar, Print, Teacher Contact -->
+      <div class="nav-right">
+        <div class="sync-status-indicator" id="sync-status-badge" title="Gmail Monitoring Status">
+          <span class="status-dot"></span>
+          <span class="status-text" id="sync-status-text">Sample Active</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-print-fridge" title="Print Ink-Friendly Weekly Refrigerator Sheet">
+          <span>🖨️ Fridge Sheet</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-export-calendar" title="Export Deadlines to Apple/Google/Outlook Calendar (.ics)">
+          <span>📅 Export (.ics)</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-open-teacher-modal" title="Email Teacher / Test Absence Excuse">
+          <span>✉️ Contact Teacher</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-sync-now" title="Trigger Inbox Sync">
+          <span class="btn-icon">🔄</span> Sync
+        </button>
+        <button class="btn btn-primary btn-sm" id="btn-open-ingest-modal" title="Paste and Parse Teacher Email">
+          <span class="btn-icon">⚡</span> Test Email
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-container">
+
+      <!-- ============================================ -->
+      <!-- VIEW 1: PARENT COMMAND CENTER               -->
+      <!-- ============================================ -->
+      <section class="view-panel active" id="view-parent">
+        <!-- Critical Missing Work Red Alert Banner -->
+        <div class="missing-work-banner" id="parent-missing-banner" style="display: none;">
+          <div class="missing-alert-icon-wrap">
+            <span class="missing-pulse"></span>
+            <span class="alert-icon">🔴</span>
+          </div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <h3 class="alert-title" id="missing-banner-title">Overdue / Missing Work Detected</h3>
+              <span class="badge badge-missing">High Priority Alert</span>
+            </div>
+            <p class="alert-desc" id="missing-banner-desc">
+              Google Classroom flagged assignments that were not received by the deadline. Immediate student submission is required.
+            </p>
+            <div class="missing-items-chips" id="missing-items-chips">
+              <!-- Dynamically populated missing chips -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Urgent / Action Required Banner -->
+        <div class="action-alert-banner" id="parent-action-banner">
+          <div class="alert-icon-wrap">
+            <span class="alert-pulse"></span>
+            <span class="alert-icon">⚠️</span>
+          </div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <h3 class="alert-title" id="action-banner-title">3 Parent Actions Required</h3>
+              <span class="badge badge-urgent">Immediate Attention</span>
+            </div>
+            <p class="alert-desc" id="action-banner-desc">
+              Permission slips, registration fees, or conference bookings require parent completion.
+            </p>
+            <div class="action-items-chips" id="action-items-chips">
+              <!-- Dynamically populated chips -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="metrics-grid">
+          <!-- Simon Summary Card -->
+          <div class="card metric-card card-simon">
+            <div class="metric-top">
+              <div class="metric-avatar" id="metric-avatar-simon">🎒</div>
+              <div class="metric-info">
+                <span class="metric-kid-name">Simon</span>
+                <span class="metric-kid-grade">Grade 9 • Freshman</span>
+              </div>
+              <div class="metric-badge simon-badge" id="simon-status-badge">3 Pending</div>
+            </div>
+            <div class="progress-section">
+              <div class="progress-labels">
+                <span>Weekly Completion</span>
+                <span class="progress-percent" id="simon-progress-pct">25%</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill fill-simon" id="simon-progress-bar" style="width: 25%"></div>
+              </div>
+            </div>
+            <div class="metric-stats">
+              <div class="stat-item">
+                <span class="stat-val" id="simon-pending-count">3</span>
+                <span class="stat-lbl">To Do</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="simon-completed-count">1</span>
+                <span class="stat-lbl">Done</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="simon-tests-count">1</span>
+                <span class="stat-lbl">Upcoming Quiz</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Josie Summary Card -->
+          <div class="card metric-card card-josie">
+            <div class="metric-top">
+              <div class="metric-avatar" id="metric-avatar-josie">🔬</div>
+              <div class="metric-info">
+                <span class="metric-kid-name">Josie</span>
+                <span class="metric-kid-grade">Grade 11 • Junior</span>
+              </div>
+              <div class="metric-badge josie-badge" id="josie-status-badge">5 Pending</div>
+            </div>
+            <div class="progress-section">
+              <div class="progress-labels">
+                <span>Weekly Completion</span>
+                <span class="progress-percent" id="josie-progress-pct">0%</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill fill-josie" id="josie-progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="metric-stats">
+              <div class="stat-item">
+                <span class="stat-val" id="josie-pending-count">5</span>
+                <span class="stat-lbl">To Do</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="josie-completed-count">0</span>
+                <span class="stat-lbl">Done</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-val" id="josie-tests-count">2</span>
+                <span class="stat-lbl">AP Labs / Tests</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- School Announcement & Bulletin: Erin District High School (EDHS) -->
+          <div class="card metric-card card-general card-edhs">
+            <div class="metric-top">
+              <div class="metric-avatar edhs-avatar">🛡️</div>
+              <div class="metric-info">
+                <span class="metric-kid-name">Erin District High School</span>
+                <span class="metric-kid-grade">UGDSB • Home of the Raiders</span>
+              </div>
+              <div class="metric-badge edhs-badge">8:45 AM – 3:15 PM</div>
+            </div>
+            
+            <div class="edhs-contact-bar">
+              <span>📍 14 Boland Dr, Erin, ON</span>
+              <span>📞 (519) 833-9665 <small>(ext. 100)</small></span>
+            </div>
+
+            <!-- Student Council Instagram & UGDSB Portal -->
+            <div class="edhs-social-row">
+              <a href="https://www.instagram.com/edhs.studentcouncil/" target="_blank" rel="noopener noreferrer" class="instagram-pill-link" title="Visit EDHS Student Council Instagram">
+                <span class="ig-icon">📸</span>
+                <span class="ig-handle">@edhs.studentcouncil</span>
+                <span class="ig-badge">Student Council</span>
+                <span class="ig-arrow">↗</span>
+              </a>
+              <a href="https://www.ugdsb.ca/page/erin-district-high-school" target="_blank" rel="noopener noreferrer" class="school-web-link" title="Visit Official School Website">
+                <span>🌐 UGDSB Portal ↗</span>
+              </a>
+            </div>
+
+            <div class="bulletin-highlight" id="bulletin-highlight-box">
+              <div class="bulletin-item">
+                <span class="bulletin-tag">🏃 Cross-Country Team</span>
+                <span class="bulletin-text">Practices daily after school with Mrs. Beukeboom & Mrs. Valade.</span>
+              </div>
+              <div class="bulletin-item">
+                <span class="bulletin-tag">🌈 Alliance of Colour (AOC)</span>
+                <span class="bulletin-text">Meets Thursdays at lunch in Room 108 with Ms. Ovington.</span>
+              </div>
+              <div class="bulletin-item">
+                <span class="bulletin-tag">🌿 Fragrance-Free School</span>
+                <span class="bulletin-text">EDHS is a scent-safe environment. Please avoid wearing scented products.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EDHS Digital Portals & Learning Tools Launchpad -->
+        <div class="digital-launchpad-section">
+          <div class="launchpad-header">
+            <div class="launchpad-title-group">
+              <span class="launchpad-icon">🚀</span>
+              <div>
+                <h4 class="launchpad-title">EDHS Learning Portals & Academic Tools</h4>
+                <p class="launchpad-subtitle">Single-click access to classroom software, tutoring, and safety passports</p>
+              </div>
+            </div>
+            <span class="launchpad-badge">Official UGDSB Platforms</span>
+          </div>
+          <div class="launchpad-grid">
+            <!-- BrightSpace D2L -->
+            <a href="https://ugdsb.elearningontario.ca" target="_blank" rel="noopener noreferrer" class="portal-card brightspace-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">🎒</span>
+                <span class="portal-tag">Chemistry Lab Passport</span>
+              </div>
+              <h5 class="portal-name">BrightSpace (D2L)</h5>
+              <p class="portal-desc">Access course content & submit SCH3U Safety Passport (Search code: <code>SCH3U-b-2627Sem1-SSP</code>).</p>
+              <span class="portal-cta">Launch BrightSpace ↗</span>
+            </a>
+
+            <!-- TVO Mathify -->
+            <a href="https://mathify.tvolearn.com/" target="_blank" rel="noopener noreferrer" class="portal-card mathify-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">📐</span>
+                <span class="portal-tag">Free Ontario Tutoring</span>
+              </div>
+              <h5 class="portal-name">TVO Mathify</h5>
+              <p class="portal-desc">Free 1-on-1 tutoring by Ontario certified math teachers for Gr 4–12. (Requires OEN — ask Mrs. Valade).</p>
+              <span class="portal-cta">Connect to Mathify ↗</span>
+            </a>
+
+            <!-- Desmos Graphing Calculator -->
+            <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer" class="portal-card desmos-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">📊</span>
+                <span class="portal-tag">Functions MCR3U</span>
+              </div>
+              <h5 class="portal-name">Desmos Calculator</h5>
+              <p class="portal-desc">Interactive visualizer for parabolas, vertex form, function notation, and domain/range graphing.</p>
+              <span class="portal-cta">Open Calculator ↗</span>
+            </a>
+
+            <!-- Google Classroom -->
+            <a href="https://classroom.google.com" target="_blank" rel="noopener noreferrer" class="portal-card classroom-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">📚</span>
+                <span class="portal-tag">Teacher Streams</span>
+              </div>
+              <h5 class="portal-name">Google Classroom</h5>
+              <p class="portal-desc">Direct access to daily teacher announcements, assignments, rubrics, and slide decks.</p>
+              <span class="portal-cta">Open Classroom ↗</span>
+            </a>
+
+            <!-- UGCloud Portal -->
+            <a href="https://sites.google.com/ugcloud.ca" target="_blank" rel="noopener noreferrer" class="portal-card ugcloud-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">🛡️</span>
+                <span class="portal-tag">UGDSB Single Sign-On</span>
+              </div>
+              <h5 class="portal-name">UGCloud Landing Page</h5>
+              <p class="portal-desc">Central launchpad for Google Drive, school Gmail, student records, and board web tools.</p>
+              <span class="portal-cta">UGCloud SSO ↗</span>
+            </a>
+
+            <!-- Mental Health & Well-Being -->
+            <a href="https://sites.google.com/ugcloud.ca/mhugparents" target="_blank" rel="noopener noreferrer" class="portal-card mentalhealth-card">
+              <div class="portal-card-top">
+                <span class="portal-icon">💚</span>
+                <span class="portal-tag">Family Well-Being</span>
+              </div>
+              <h5 class="portal-name">UGDSB Parent Support</h5>
+              <p class="portal-desc">Child, youth, and family mental health resources, anxiety toolkits, and school board counselors.</p>
+              <span class="portal-cta">View Support ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filter-toolbar">
+          <div class="filter-group">
+            <span class="filter-label">Filter:</span>
+            <div class="pill-group" id="parent-child-filters">
+              <button class="filter-pill active" data-filter-child="all">All Items</button>
+              <button class="filter-pill pill-simon" data-filter-child="simon">Simon Only</button>
+              <button class="filter-pill pill-josie" data-filter-child="josie">Josie Only</button>
+              <button class="filter-pill" data-filter-child="both">School-wide</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="pill-group" id="parent-type-filters">
+              <button class="filter-pill active" data-filter-type="all">All Types</button>
+              <button class="filter-pill" data-filter-type="policy">📜 School Policies</button>
+              <button class="filter-pill" data-filter-type="french">🇫🇷 French Immersion</button>
+              <button class="filter-pill" data-filter-type="action_required">⚠️ Action Required</button>
+              <button class="filter-pill" data-filter-type="homework">📖 Homework</button>
+              <button class="filter-pill" data-filter-type="project">🧪 Projects & Labs</button>
+              <button class="filter-pill" data-filter-type="test_quiz">📝 Tests & Quizzes</button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="parent-search-input" placeholder="Search assignments, courses, teachers...">
+          </div>
+
+          <button class="btn btn-primary btn-sm" id="btn-parent-add-task">
+            <span>+ Add Task</span>
+          </button>
+        </div>
+
+        <!-- Master Task & Deadline Stream -->
+        <div class="tasks-stream-header">
+          <h2 class="section-title">Academic Agenda & Deadlines</h2>
+          <span class="section-count" id="parent-items-count">12 Deliverables Found</span>
+        </div>
+
+        <div class="tasks-grid" id="parent-tasks-list">
+          <!-- Dynamic task cards loaded via JS -->
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- VIEW 2: SIMON'S PORTAL (GRADE 9)             -->
+      <!-- ============================================ -->
+      <section class="view-panel" id="view-simon">
+        <div class="student-hero hero-simon">
+          <div class="student-hero-content">
+            <div class="student-photo-avatar-wrapper" id="simon-avatar-wrapper">
+              <div class="student-photo-avatar">
+                <img id="simon-avatar-img" class="student-avatar-img" src="" alt="Simon" style="display:none;">
+                <span id="simon-avatar-emoji" class="student-avatar-emoji">🎒</span>
+              </div>
+              <label for="input-photo-simon" class="btn-change-photo" title="Upload Simon's Photo">
+                <span>📷</span>
+              </label>
+              <input type="file" id="input-photo-simon" accept="image/*" style="display: none;">
+            </div>
+            <div>
+              <div class="student-tag">Freshman Dashboard</div>
+              <h2 class="student-hero-title">Simon's Academic Space</h2>
+              <p class="student-hero-subtitle">Erin District High School (EDHS) • Grade 9 • Canadian Geography & Tech</p>
+            </div>
+          </div>
+          <div class="student-hero-stats">
+            <div class="student-stat-box">
+              <span class="stat-huge" id="simon-view-pending">3</span>
+              <span class="stat-caption">Active Tasks</span>
+            </div>
+            <div class="student-stat-box">
+              <span class="stat-huge text-success" id="simon-view-completed">1</span>
+              <span class="stat-caption">Completed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Courses Quick Bar -->
+        <div class="course-chips-bar" id="simon-course-chips">
+          <span class="course-chips-label">Courses:</span>
+          <span class="course-chip">Biology (Dr. Patel)</span>
+          <span class="course-chip">English 9 (Mr. Crawford)</span>
+          <span class="course-chip">Algebra 1 (Ms. Ramirez)</span>
+          <span class="course-chip">World History (Mrs. Vance)</span>
+          <span class="course-chip">Spanish 1 (Sr. Castillo)</span>
+          <span class="course-chip">PE & Health (Coach Taylor)</span>
+        </div>
+
+        <!-- Filter Subnav for Simon -->
+        <div class="student-filter-bar">
+          <div class="pill-group" id="simon-type-filters">
+            <button class="filter-pill active" data-simon-filter="all">All Assignments</button>
+            <button class="filter-pill" data-simon-filter="policy">📜 Policies</button>
+            <button class="filter-pill" data-simon-filter="french">🇫🇷 French Immersion</button>
+            <button class="filter-pill" data-simon-filter="homework">Homework</button>
+            <button class="filter-pill" data-simon-filter="project">Projects</button>
+            <button class="filter-pill" data-simon-filter="test_quiz">Quizzes & Tests</button>
+            <button class="filter-pill" data-simon-filter="completed">Completed History</button>
+          </div>
+          <span class="student-encouragement">⚡ Tip: Click the checkbox to mark tasks done as you finish them!</span>
+        </div>
+
+        <!-- Simon's Task Cards -->
+        <div class="tasks-grid" id="simon-tasks-list">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- VIEW 3: JOSIE'S PORTAL (GRADE 11)            -->
+      <!-- ============================================ -->
+      <section class="view-panel" id="view-josie">
+        <div class="student-hero hero-josie">
+          <div class="student-hero-content">
+            <div class="student-photo-avatar-wrapper" id="josie-avatar-wrapper">
+              <div class="student-photo-avatar">
+                <img id="josie-avatar-img" class="student-avatar-img" src="" alt="Josie" style="display:none;">
+                <span id="josie-avatar-emoji" class="student-avatar-emoji">🔬</span>
+              </div>
+              <label for="input-photo-josie" class="btn-change-photo" title="Upload Josie's Photo">
+                <span>📷</span>
+              </label>
+              <input type="file" id="input-photo-josie" accept="image/*" style="display: none;">
+            </div>
+            <div>
+              <div class="student-tag">Junior Year Academic Space</div>
+              <h2 class="student-hero-title">Josie's Academic Space</h2>
+              <p class="student-hero-subtitle">Erin District High School (EDHS) • Grade 11 • Functions, Chemistry & French Immersion</p>
+            </div>
+          </div>
+          <div class="student-hero-stats">
+            <div class="student-stat-box">
+              <span class="stat-huge" id="josie-view-pending">5</span>
+              <span class="stat-caption">Active Tasks</span>
+            </div>
+            <div class="student-stat-box">
+              <span class="stat-huge text-accent" id="josie-view-ap">3</span>
+              <span class="stat-caption">AP Deadlines</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Courses Quick Bar -->
+        <div class="course-chips-bar" id="josie-course-chips">
+          <span class="course-chips-label">Courses:</span>
+          <span class="course-chip">AP Chemistry (Ms. Henderson)</span>
+          <span class="course-chip">AP US History (Mr. Miller)</span>
+          <span class="course-chip">Pre-Calculus (Mrs. Zhang)</span>
+          <span class="course-chip">AP English Lang (Dr. Bennett)</span>
+          <span class="course-chip">Spanish 3 Honors (Sra. Ortiz)</span>
+          <span class="course-chip">Intro to CS (Mr. Lin)</span>
+        </div>
+
+        <!-- Filter Subnav for Josie -->
+        <div class="student-filter-bar">
+          <div class="pill-group" id="josie-type-filters">
+            <button class="filter-pill active" data-josie-filter="all">All Assignments</button>
+            <button class="filter-pill" data-josie-filter="policy">📜 Policies</button>
+            <button class="filter-pill" data-josie-filter="french">🇫🇷 French Immersion</button>
+            <button class="filter-pill" data-josie-filter="project">AP Labs & DBQs</button>
+            <button class="filter-pill" data-josie-filter="homework">Problem Sets</button>
+            <button class="filter-pill" data-josie-filter="test_quiz">Exams & Tests</button>
+            <button class="filter-pill" data-josie-filter="completed">Completed</button>
+          </div>
+          <span class="student-encouragement">🎯 Keep an eye on AP Chem titration and Chapter 8 DBQ deadlines!</span>
+        </div>
+
+        <!-- Josie's Task Cards -->
+        <div class="tasks-grid" id="josie-tasks-list">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- VIEW 4: FAMILY SCHEDULE / AGENDA            -->
+      <!-- ============================================ -->
+      <section class="view-panel" id="view-calendar">
+        <div class="calendar-header">
+          <div>
+            <h2 class="section-title">Weekly Family Academic Agenda</h2>
+            <p class="section-subtitle">Chronological timeline of deliverables for Simon and Josie</p>
+          </div>
+          <div class="calendar-legend">
+            <span class="legend-badge legend-simon">🎒 Simon (Gr 9)</span>
+            <span class="legend-badge legend-josie">🔬 Josie (Gr 11)</span>
+            <span class="legend-badge legend-both">📢 School-wide / Parents</span>
+          </div>
+        </div>
+
+        <div class="timeline-container" id="timeline-container">
+          <!-- Days and items dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- VIEW 5: TEACHER EMAIL AUDIT FEED            -->
+      <!-- ============================================ -->
+      <section class="view-panel" id="view-emails">
+        <div class="emails-header">
+          <div>
+            <h2 class="section-title">Scanned High School Teacher Emails</h2>
+            <p class="section-subtitle">Original teacher emails monitored and the automated items parsed from them</p>
+          </div>
+          <div class="emails-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-refresh-emails">
+              <span>🔄 Refresh Feed</span>
+            </button>
+            <button class="btn btn-primary btn-sm" id="btn-test-email-from-feed">
+              <span>⚡ Test-Parse Custom Email</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="emails-list" id="emails-list-container">
+          <!-- Dynamically populated email accordions -->
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <!-- VIEW 6: SETTINGS & GMAIL SYNC               -->
+      <!-- ============================================ -->
+      <section class="view-panel" id="view-settings">
+        <div class="settings-grid">
+          
+          <!-- Gmail Configuration Card -->
+          <div class="card settings-card">
+            <div class="card-header">
+              <span class="card-icon">✉️</span>
+              <div>
+                <h3 class="card-title">Gmail Monitoring Configuration</h3>
+                <p class="card-subtitle">Connect your personal Gmail to automatically scan for weekly teacher updates</p>
+              </div>
+            </div>
+
+            <div class="gmail-guide-box">
+              <h4>📋 Quick 2-Minute Gmail Setup Guide:</h4>
+              <ol>
+                <li>Ensure <strong>2-Step Verification</strong> is enabled on your Google Account (<a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a>).</li>
+                <li>Go to <strong>App Passwords</strong> (<a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>).</li>
+                <li>Create an app name called <code>HighSchoolHub</code> and copy the 16-letter generated password.</li>
+                <li>Enter your Gmail and App Password below and click <strong>Save & Test Connection</strong>!</li>
+              </ol>
+            </div>
+
+            <form id="form-gmail-settings" class="settings-form">
+              <div class="form-group">
+                <label class="toggle-control">
+                  <input type="checkbox" id="setting-gmail-enabled">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Enable Live Gmail Polling</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label for="setting-gmail-user">Gmail Address</label>
+                <input type="email" id="setting-gmail-user" placeholder="your.email@gmail.com" class="form-input">
+              </div>
+
+              <div class="form-group">
+                <label for="setting-gmail-password">16-Character Gmail App Password</label>
+                <input type="password" id="setting-gmail-password" placeholder="abcd efgh ijkl mnop" class="form-input">
+                <span class="form-help">App Passwords are 16 letters generated by Google. Never use your main account password.</span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-col">
+                  <label for="setting-poll-interval">Sync Frequency</label>
+                  <select id="setting-poll-interval" class="form-input">
+                    <option value="5">Every 5 minutes</option>
+                    <option value="15" selected>Every 15 minutes</option>
+                    <option value="30">Every 30 minutes</option>
+                    <option value="60">Every 60 minutes</option>
+                  </select>
+                </div>
+
+                <div class="form-group form-col">
+                  <label for="setting-mailbox">Mailbox / Folder</label>
+                  <input type="text" id="setting-mailbox" value="INBOX" class="form-input">
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-save-settings">
+                  <span>Save & Test Connection</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-test-connection-only">
+                  <span>Test Connection Now</span>
+                </button>
+              </div>
+
+              <div class="sync-feedback" id="settings-sync-feedback"></div>
+            </form>
+          </div>
+
+          <!-- Student Profile & Course Management -->
+          <div class="card settings-card">
+            <div class="card-header">
+              <span class="card-icon">👨‍👩‍👧‍👦</span>
+              <div>
+                <h3 class="card-title">Student Profiles & Courses</h3>
+                <p class="card-subtitle">Manage names, grades, and classes used by the email parser</p>
+              </div>
+            </div>
+
+            <!-- Simon Config -->
+            <div class="student-config-box">
+              <div class="student-config-header">
+                <span class="student-icon">🎒</span>
+                <div>
+                  <h4 class="student-config-name">Simon (Grade 9)</h4>
+                  <span class="student-config-tag">Freshman Track</span>
+                </div>
+              </div>
+              <div class="classes-pills" id="simon-classes-display">
+                <!-- Course badges -->
+              </div>
+            </div>
+
+            <!-- Josie Config -->
+            <div class="student-config-box">
+              <div class="student-config-header">
+                <span class="student-icon">🔬</span>
+                <div>
+                  <h4 class="student-config-name">Josie (Grade 11)</h4>
+                  <span class="student-config-tag">Junior AP Track</span>
+                </div>
+              </div>
+              <div class="classes-pills" id="josie-classes-display">
+                <!-- Course badges -->
+              </div>
+            </div>
+
+            <!-- Reset & Wipe Data Utilities -->
+            <div class="utility-box">
+              <h4>Clean Inbox & Test Data Management</h4>
+              <p>Wipe all mock/test sample data and execute a fresh sync from your real Gmail communications.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                <button class="btn btn-primary btn-sm" id="btn-wipe-and-sync" style="background: #2563eb;">
+                  <span>🗑️ Delete Test Data & Pull Real Emails</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-reset-sample">
+                  <span>Reload Sample High School Data</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 1: TEST & INGEST RAW TEACHER EMAIL     -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-ingest">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">⚡</span>
+          <div>
+            <h3 class="modal-title">Live Teacher Email Ingest Tester</h3>
+            <p class="modal-subtitle">Paste any real teacher email to watch the parser assign it to Simon or Josie</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-ingest-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="template-selector-bar">
+          <span>Try a sample template:</span>
+          <button class="template-btn" id="tpl-summary-josie">Josie Weekly Summary</button>
+          <button class="template-btn" id="tpl-summary-simon">Simon Weekly Summary</button>
+          <button class="template-btn" id="tpl-policy">Device Policy</button>
+        </div>
+
+        <form id="form-ingest-test">
+          <div class="form-group">
+            <label for="ingest-sender">Teacher / Sender Name & Email</label>
+            <input type="text" id="ingest-sender" class="form-input" placeholder="e.g. Ms. Henderson <ehenderson@oakridgehs.edu>" required>
+          </div>
+          <div class="form-group">
+            <label for="ingest-subject">Email Subject Line</label>
+            <input type="text" id="ingest-subject" class="form-input" placeholder="e.g. AP Chemistry: Week 5 Titration Quiz & Lab Instructions" required>
+          </div>
+          <div class="form-group">
+            <label for="ingest-body">Email Body Content</label>
+            <textarea id="ingest-body" class="form-textarea" rows="7" placeholder="Paste the teacher email text here..." required></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-ingest">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-ingest">
+              <span>Parse & Add to Dashboard</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="ingest-result-box" id="ingest-result-box" style="display: none;">
+          <h4>Parser Extraction Result:</h4>
+          <div id="ingest-result-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 2: ADD MANUAL TASK MODAL              -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-add-task">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">➕</span>
+          <div>
+            <h3 class="modal-title">Add Academic Task</h3>
+            <p class="modal-subtitle">Quickly add an assignment, test, or parent action item</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-task-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-task">
+          <div class="form-row">
+            <div class="form-group form-col">
+              <label for="task-child">Assign To</label>
+              <select id="task-child" class="form-input">
+                <option value="simon">Simon (Grade 9)</option>
+                <option value="josie">Josie (Grade 11)</option>
+                <option value="both">Family / Both</option>
+              </select>
+            </div>
+            <div class="form-group form-col">
+              <label for="task-type">Item Type</label>
+              <select id="task-type" class="form-input">
+                <option value="homework">Homework</option>
+                <option value="project">Project / Lab</option>
+                <option value="test_quiz">Test / Quiz</option>
+                <option value="policy">School Policy / Rule</option>
+                <option value="action_required">Parent Action Required</option>
+                <option value="announcement">Announcement</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="task-title">Title / Assignment Name</label>
+            <input type="text" id="task-title" class="form-input" placeholder="e.g. Chapter 9 Review Problems #1-20" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-col">
+              <label for="task-course">Course / Class</label>
+              <input type="text" id="task-course" class="form-input" placeholder="e.g. AP US History or Biology" required>
+            </div>
+            <div class="form-group form-col">
+              <label for="task-due-date">Due Date</label>
+              <input type="date" id="task-due-date" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="task-desc">Instructions / Details (Optional)</label>
+            <textarea id="task-desc" class="form-textarea" rows="3" placeholder="Additional notes or Canvas links..."></textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-task">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-task">Add Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 3: AI STUDY & PRACTICE TEST HUB       -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-ai-practice">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header ai-modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon ai-modal-icon">🤖</span>
+          <div>
+            <div class="ai-modal-badge" id="ai-modal-course-badge">Course • Grade</div>
+            <h3 class="modal-title" id="ai-modal-title">AI Study Guide & Practice Test</h3>
+            <p class="modal-subtitle" id="ai-modal-subtitle">Interactive practice quiz, key concepts, and custom AI study links</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-ai-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- AI Tabs Navigation -->
+        <div class="ai-tab-nav">
+          <button class="ai-tab-btn active" data-ai-tab="practice">📝 Practice Test</button>
+          <button class="ai-tab-btn" data-ai-tab="launchers">🚀 Launch in AI (Gemini / ChatGPT)</button>
+          <button class="ai-tab-btn" data-ai-tab="cheatsheet">💡 Key Concepts & Cheat Sheet</button>
+        </div>
+
+        <!-- TAB 1: Interactive Practice Test -->
+        <div class="ai-tab-content active" id="ai-tab-practice">
+          <div class="practice-intro-banner">
+            <span class="practice-tag">🎯 Ontario Curriculum Grounded</span>
+            <p id="practice-banner-text">Test your understanding before the official assessment. Select your answer and click check!</p>
+          </div>
+          <div class="practice-questions-list" id="practice-questions-container">
+            <!-- Dynamic questions populated by JS -->
+          </div>
+          <div class="practice-score-banner" id="practice-score-banner" style="display: none;">
+            <div class="score-display">
+              <span class="score-number" id="practice-score-val">0 / 0</span>
+              <span class="score-msg" id="practice-score-msg">Well done!</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-reset-quiz">Retake Quiz</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: Direct AI Launchers & Prompt Generator -->
+        <div class="ai-tab-content" id="ai-tab-launchers">
+          <div class="ai-launch-grid">
+            <!-- Google Gemini Card -->
+            <div class="ai-launcher-card gemini-card">
+              <div class="ai-card-top">
+                <span class="ai-logo">✨</span>
+                <div>
+                  <h4>Google Gemini Study Session</h4>
+                  <p>Study with Google's advanced multimodal reasoning model</p>
+                </div>
+              </div>
+              <button class="btn-launch-ai btn-gemini" id="btn-launch-gemini">
+                <span>Launch in Gemini ↗</span>
+              </button>
+            </div>
+
+            <!-- ChatGPT Card -->
+            <div class="ai-launcher-card chatgpt-card">
+              <div class="ai-card-top">
+                <span class="ai-logo">🧠</span>
+                <div>
+                  <h4>ChatGPT Tutor Session</h4>
+                  <p>Generate step-by-step Socratic practice problems</p>
+                </div>
+              </div>
+              <button class="btn-launch-ai btn-chatgpt" id="btn-launch-chatgpt">
+                <span>Launch in ChatGPT ↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-prompt-box">
+            <div class="ai-prompt-header">
+              <span>📋 Tailored Ontario Curriculum Prompt</span>
+              <button class="btn-copy-prompt" id="btn-copy-ai-prompt">Copy Prompt</button>
+            </div>
+            <textarea id="ai-generated-prompt" class="ai-prompt-textarea" readonly rows="4"></textarea>
+            <p class="ai-prompt-hint">💡 Clicking "Launch in Gemini" or "Launch in ChatGPT" automatically copies this prompt to your clipboard!</p>
+          </div>
+        </div>
+
+        <!-- TAB 3: Topic Concept Cheat Sheet -->
+        <div class="ai-tab-content" id="ai-tab-cheatsheet">
+          <div class="cheatsheet-container" id="cheatsheet-container">
+            <!-- Dynamic cheat sheet populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 4: TEACHER DIRECTORY & ABSENCE EXCUSE  -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-teacher-contact">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">✉️</span>
+          <div>
+            <h3 class="modal-title">EDHS Teacher Directory & Absence Notice Hub</h3>
+            <p class="modal-subtitle">One-click parent communication pre-formatted with student details & course codes</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-teacher-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="teacher-select-grid">
+          <div class="form-group">
+            <label for="teacher-select-student">Student</label>
+            <select id="teacher-select-student" class="form-input">
+              <option value="josie">Josie CairnsHall (Grade 11)</option>
+              <option value="simon">Simon CairnsHall (Grade 9)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="teacher-select-teacher">Teacher & Course</label>
+            <select id="teacher-select-teacher" class="form-input">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="teacher-select-template">Communication Purpose</label>
+            <select id="teacher-select-template" class="form-input">
+              <option value="test_absence">🚨 Unexpected Test Absence Excuse (Mrs. Valade Policy)</option>
+              <option value="medical_sick">🤒 Medical / Illness Absence Notification</option>
+              <option value="safety_lab">🧪 Safety Passport & Lab Question</option>
+              <option value="french_inquiry">🇫🇷 French Immersion Progress & Support</option>
+              <option value="custom">✏️ Custom Academic Note</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="teacher-card-info" id="teacher-card-info">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label for="teacher-email-subject">Subject Line</label>
+          <input type="text" id="teacher-email-subject" class="form-input" readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="teacher-email-body">Email Message Draft</label>
+          <textarea id="teacher-email-body" class="form-textarea" rows="7"></textarea>
+        </div>
+
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" class="btn btn-secondary" id="btn-copy-teacher-email">
+            <span>📋 Copy Email Draft</span>
+          </button>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-teacher-modal">Cancel</button>
+            <a href="#" id="btn-launch-mailto" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+              <span>🚀 Open in Mail Client ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 5: SUNDAY REFRIGERATOR SHEET PREVIEW   -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-fridge-sheet">
+    <div class="modal-dialog modal-lg fridge-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🖨️</span>
+          <div>
+            <h3 class="modal-title">Sunday Night Refrigerator Sheet</h3>
+            <p class="modal-subtitle">1-page, high-contrast, ink-friendly weekly briefing for Simon & Josie</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-fridge-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="fridge-preview-controls">
+          <span>💡 Hang this on the kitchen fridge every Sunday evening for clear family visibility!</span>
+          <button class="btn btn-primary" id="btn-trigger-print">
+            <span>🖨️ Print 1-Page Fridge Sheet</span>
+          </button>
+        </div>
+
+        <!-- Rendered Fridge Sheet Preview -->
+        <div class="fridge-sheet-paper" id="fridge-sheet-render-target">
+          <!-- Dynamic high-contrast paper populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Container for Window.print() -->
+  <div id="fridge-print-container" class="print-only">
+    <!-- Populated by JS for physical paper printing -->
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Client Script -->
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "kids": [
+    {
+      "id": "simon",
+      "name": "Simon CairnsHall",
+      "grade": "Grade 9",
+      "courses": [
+        { "name": "Grade 9 Canadian Geography (CGC1W)", "code": "CGC1W", "teacher": "Ashley Sukhdeo", "room": "Salle 254" },
+        { "name": "Grade 9 Exploring Technologies (TGJ1O)", "code": "TGJ1O", "teacher": "Marc Filion", "room": "Tech Wing / Rm 112" }
+      ]
+    },
+    {
+      "id": "josie",
+      "name": "Josie CairnsHall",
+      "grade": "Grade 11",
+      "courses": [
+        { "name": "Grade 11 Functions (MCR3U)", "code": "MCR3U", "teacher": "Lily Valade", "room": "Room 106" },
+        { "name": "Grade 11 Chemistry (SCH3U)", "code": "SCH3U", "teacher": "Megan Millen", "room": "Room 223 (Chemistry Lab)" },
+        { "name": "Grade 11 French Immersion (FIF3U)", "code": "FIF3U", "teacher": "Laura Ovington", "room": "Room 108" }
+      ]
+    }
+  ],
+  "items": [],
+  "emails": [],
+  "settings": {
+    "gmail": {
+      "enabled": false,
+      "user": "",
+      "appPassword": "",
+      "host": "imap.gmail.com",
+      "port": 993,
+      "mailbox": "INBOX",
+      "lastSync": null,
+      "syncStatus": "Ready (Sample Mode Active)",
+      "pollIntervalMinutes": 15
+    },
+    "display": {
+      "defaultView": "parent",
+      "theme": "dark"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "highschool-email-dashboard",
+  "version": "1.0.0",
+  "description": "High School Email Monitor and Parent/Student Dashboard for Simon and Josie",
+  "type": "module",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "keywords": ["highschool", "parent-dashboard", "gmail-monitor", "student-planner"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
