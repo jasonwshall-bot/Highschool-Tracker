@@ -1060,11 +1060,38 @@ body {
   line-height: 1.35;
 }
 
+.task-title-clickable {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.task-title-clickable:hover {
+  color: var(--accent-cyan);
+}
+
 .task-desc {
   font-size: 0.84rem;
   color: #cbd5e1;
   line-height: 1.45;
   margin-bottom: 0.65rem;
+}
+
+.btn-link-details {
+  background: none;
+  border: none;
+  color: var(--accent-cyan);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 0.35rem;
+  text-decoration: underline;
+  transition: opacity 0.2s;
+  display: inline-block;
+}
+
+.btn-link-details:hover {
+  opacity: 0.8;
 }
 
 .task-footer {

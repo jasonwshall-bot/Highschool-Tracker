@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { initialKids, sampleEmails, generateInitialItems } from "./sampleData.js";
+import { SchoolEmailParser } from "./parserService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,12 +47,50 @@ export class StorageService {
         // Automatically enforce August 1, 2026 date cutoff
         this.prunePreAugust2026();
         this.enrichFrenchImmersionItems();
+        this.refreshItemDescriptionsFromEmails();
       } else {
         this.seedInitial();
       }
     } catch (err) {
       console.error("Error reading data store, reinitializing defaults:", err);
       this.seedInitial();
+    }
+  }
+
+  refreshItemDescriptionsFromEmails() {
+    if (!this.data.emails || this.data.emails.length === 0 || !this.data.items) return;
+    try {
+      const parser = new SchoolEmailParser(this.data.kids || []);
+      let updatedCount = 0;
+
+      for (const email of this.data.emails) {
+        const parsed = parser.parseEmail(email);
+        for (const pItem of parsed) {
+          const match = this.data.items.find(it =>
+            it.childId === pItem.childId &&
+            (it.sourceEmailId === email.id || it.course === pItem.course) &&
+            (it.title === pItem.title || it.title.startsWith(pItem.title.substring(0, 20)) || pItem.title.startsWith(it.title.substring(0, 20)))
+          );
+
+          if (match && pItem.description) {
+            const currentLen = (match.description || "").length;
+            if (pItem.description.length > currentLen) {
+              match.description = pItem.description;
+              updatedCount++;
+            }
+            if (pItem.room && !match.room) {
+              match.room = pItem.room;
+            }
+          }
+        }
+      }
+
+      if (updatedCount > 0) {
+        console.log(`[Storage] Refreshed ${updatedCount} deliverable descriptions with full untruncated text.`);
+        this.save();
+      }
+    } catch (err) {
+      console.warn("[Storage] Could not refresh descriptions from emails:", err.message);
     }
   }
 

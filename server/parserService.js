@@ -499,7 +499,7 @@ export class SchoolEmailParser {
                 existingItem.language = 'bilingual';
                 existingItem.isFrenchImmersion = true;
                 if (pendingDesc.length > 0) {
-                  existingItem.description += ' | ' + pendingDesc.join(' ').substring(0, 150);
+                  existingItem.description += '\n\n' + pendingDesc.join('\n').trim();
                 }
               }
             }
@@ -530,7 +530,7 @@ export class SchoolEmailParser {
               isFrenchImmersion: isFrenchImmersion,
               dueDate: dueDateIso,
               dueText: dueDisplay,
-              description: pendingDesc.join(' ').substring(0, 300) || `${cleanTitle} posted by ${teacher} in ${currentCourseName}`,
+              description: pendingDesc.join('\n').trim() || `${cleanTitle} posted by ${teacher} in ${currentCourseName}`,
               urgency: isMissing ? 'critical' : (isPolicy || isAction ? 'urgent' : (type === 'homework' ? 'urgent' : 'upcoming')),
               status: 'pending',
               completedAt: null,
@@ -658,7 +658,7 @@ export class SchoolEmailParser {
           type: itemType,
           dueDate: dueInfo.iso,
           dueText: dueInfo.display,
-          description: seg.length > 300 ? seg.substring(0, 300) + "..." : seg,
+          description: seg.trim(),
           urgency: urgency,
           status: "pending",
           completedAt: null,
@@ -684,7 +684,7 @@ export class SchoolEmailParser {
         type: itemType,
         dueDate: dueInfo.iso,
         dueText: dueInfo.display,
-        description: body.substring(0, 250),
+        description: body.trim(),
         urgency: dueInfo.daysDiff <= 2 ? "urgent" : "upcoming",
         status: "pending",
         completedAt: null,

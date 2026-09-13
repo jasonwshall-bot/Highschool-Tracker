@@ -1000,6 +1000,76 @@
     </div>
   </div>
 
+  <!-- ============================================ -->
+  <!-- MODAL 6: DELIVERABLE FULL DETAILS DOSSIER    -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-task-detail">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon" id="detail-modal-icon">📋</span>
+          <div>
+            <h3 class="modal-title" id="detail-modal-title">Deliverable Details</h3>
+            <p class="modal-subtitle" id="detail-modal-subtitle">Full classroom instructions, requirements & teacher notes</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Metadata Badges Row -->
+        <div class="detail-badges-row" id="detail-badges-row" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Full Teacher Instructions Box -->
+        <div class="detail-section">
+          <h4 class="detail-section-heading" style="font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">📝 Full Instructions & Requirements</h4>
+          <div class="detail-content-box" id="detail-full-description" style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 1.15rem; font-size: 0.92rem; line-height: 1.65; color: #e2e8f0; white-space: pre-line; max-height: 40vh; overflow-y: auto;">
+            <!-- Full untruncated message -->
+          </div>
+        </div>
+
+        <!-- French Immersion Guidance Box (Conditional) -->
+        <div class="detail-section" id="detail-french-box" style="display: none; margin-top: 1rem;">
+          <h4 class="detail-section-heading" style="font-size: 0.88rem; font-weight: 700; color: #93c5fd; margin-bottom: 0.5rem;">🇫🇷 French Immersion Guidance</h4>
+          <div class="detail-content-box" id="detail-french-note" style="background: rgba(30, 58, 138, 0.25); border-left: 3px solid #3b82f6; border-radius: 6px; padding: 0.85rem 1rem; color: #bfdbfe; font-size: 0.85rem; line-height: 1.5;">
+            <!-- French note -->
+          </div>
+        </div>
+
+        <!-- Classroom & Teacher Context -->
+        <div class="detail-section" style="margin-top: 1rem;">
+          <h4 class="detail-section-heading" style="font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">🏫 EDHS Faculty & Room Context</h4>
+          <div class="detail-teacher-grid" id="detail-teacher-grid" style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 1rem 1.15rem;">
+            <!-- Teacher info, Room number, Absence protocol -->
+          </div>
+        </div>
+
+        <!-- Source Email Audit Details -->
+        <div class="detail-audit-bar" id="detail-audit-bar" style="margin-top: 1.25rem; font-size: 0.78rem; color: var(--text-muted); padding: 0.6rem 0.85rem; background: rgba(0,0,0,0.3); border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+          <!-- Source email details -->
+        </div>
+
+        <!-- Modal Action Footer -->
+        <div class="modal-actions" style="margin-top: 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-detail-toggle-status">
+              <span id="detail-toggle-text">✓ Mark Complete</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-detail-ai-practice" style="display: none;">
+              <span>🤖 Launch AI Practice Test</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-detail-contact-teacher">
+              <span>✉️ Contact Teacher / Excuse</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-detail-close-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Print Container for Window.print() -->
   <div id="fridge-print-container" class="print-only">
     <!-- Populated by JS for physical paper printing -->

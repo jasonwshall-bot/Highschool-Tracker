@@ -306,6 +306,17 @@ class SchoolHubApp {
         });
       });
     }
+
+    // Deliverable Full Details Modal Close Listeners
+    const modalDetail = document.getElementById('modal-task-detail');
+    const btnCloseDetail = document.getElementById('btn-close-detail-modal');
+    const btnDetailCloseBtn = document.getElementById('btn-detail-close-btn');
+
+    [btnCloseDetail, btnDetailCloseBtn].forEach(b => {
+      if (b) b.addEventListener('click', () => {
+        if (modalDetail) modalDetail.classList.remove('open');
+      });
+    });
   }
 
   // Switch Active View Tab
@@ -864,8 +875,13 @@ class SchoolHubApp {
             ${roomHtml}
             ${frenchBadgeHtml}
           </div>
-          <h3 class="task-title">${this.escapeHtml(item.title)}</h3>
-          ${!compact && item.description ? `<p class="task-desc">${this.escapeHtml(item.description)}</p>` : ''}
+          <h3 class="task-title task-title-clickable" data-id="${item.id}" title="Click to view full instructions & details">${this.escapeHtml(item.title)}</h3>
+          ${!compact && item.description ? `
+            <p class="task-desc">
+              ${item.description.length > 150 ? this.escapeHtml(item.description.substring(0, 145).trim()) + '...' : this.escapeHtml(item.description)}
+              ${item.description.length > 150 ? `<button type="button" class="btn-link-details" data-id="${item.id}" title="Open full instructions dossier">View Full Details ↗</button>` : ''}
+            </p>
+          ` : ''}
           ${frenchBannerHtml}
           <div class="task-footer">
             <span class="task-teacher">👤 ${this.escapeHtml(item.teacher || 'EDHS Faculty')}</span>
@@ -873,6 +889,7 @@ class SchoolHubApp {
               <span class="task-deadline ${urgencyClass}">
                 ${isCompleted ? '✓ Completed' : `⏰ ${this.escapeHtml(item.dueText)}`}
               </span>
+              <button class="btn-task-action btn-view-details" data-id="${item.id}" title="View Full Deliverable Details & Instructions">🔍 Details</button>
               ${canPractice ? `
                 <button class="btn-ai-practice" data-id="${item.id}" title="Launch AI Practice Test & Study Guide">
                   <span>🤖</span> AI Practice Test
@@ -887,13 +904,22 @@ class SchoolHubApp {
     `;
   }
 
-  // Attach card event listeners (checkbox toggle, delete, AI practice, contact teacher)
+  // Attach card event listeners (checkbox toggle, delete, AI practice, contact teacher, view details)
   attachTaskCardListeners(parentContainer) {
     // Checkbox toggle
     parentContainer.querySelectorAll('.task-checkbox').forEach(chk => {
       chk.addEventListener('change', async (e) => {
         const id = chk.getAttribute('data-id');
         await this.toggleTaskStatus(id);
+      });
+    });
+
+    // View Details triggers (Title, snippet link, and Details button)
+    parentContainer.querySelectorAll('.btn-view-details, .btn-link-details, .task-title-clickable').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = el.getAttribute('data-id');
+        this.openTaskDetailModal(id);
       });
     });
 
@@ -1712,6 +1738,160 @@ Please read the Electronic Devices Policy thoroughly.`;
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  // ==========================================================================
+  // VIEW FULL DELIVERABLE DOSSIER MODAL
+  // ==========================================================================
+  openTaskDetailModal(itemId) {
+    const item = this.items.find(i => i.id === itemId);
+    if (!item) return;
+
+    const modal = document.getElementById('modal-task-detail');
+    if (!modal) return;
+
+    const titleEl = document.getElementById('detail-modal-title');
+    const subtitleEl = document.getElementById('detail-modal-subtitle');
+    const iconEl = document.getElementById('detail-modal-icon');
+    const badgesRow = document.getElementById('detail-badges-row');
+    const descBox = document.getElementById('detail-full-description');
+    const frenchBox = document.getElementById('detail-french-box');
+    const frenchNote = document.getElementById('detail-french-note');
+    const teacherGrid = document.getElementById('detail-teacher-grid');
+    const auditBar = document.getElementById('detail-audit-bar');
+    const btnToggle = document.getElementById('btn-detail-toggle-status');
+    const toggleText = document.getElementById('detail-toggle-text');
+    const btnAiPractice = document.getElementById('btn-detail-ai-practice');
+    const btnContactTeacher = document.getElementById('btn-detail-contact-teacher');
+
+    const isCompleted = item.status === 'completed';
+    const childBadgeClass = item.childId === 'simon' ? 'simon' : (item.childId === 'josie' ? 'josie' : 'both');
+
+    let typeLabel = item.type.replace('_', ' ');
+    if (item.actionRequired) typeLabel = '⚠️ Parent Action Required';
+    if (item.type === 'policy') typeLabel = '📜 School Policy';
+    if (item.isMissing || item.type === 'missing_work') typeLabel = '🚨 Missing Work';
+
+    // Title and Header
+    if (titleEl) titleEl.textContent = item.title;
+    if (subtitleEl) subtitleEl.textContent = `${item.childName} • ${item.course} • Teacher: ${item.teacher || 'EDHS Faculty'}`;
+    if (iconEl) iconEl.textContent = item.actionRequired ? '⚠️' : (item.isMissing ? '🚨' : '📋');
+
+    // Badges Row
+    if (badgesRow) {
+      badgesRow.innerHTML = `
+        <span class="child-badge ${childBadgeClass}">${this.escapeHtml(item.childName)}</span>
+        <span class="course-badge">${this.escapeHtml(item.course)}</span>
+        <span class="type-badge ${item.type}">${typeLabel}</span>
+        ${item.room ? `<span class="task-room-badge" style="font-size: 0.72rem; color: var(--accent-cyan); background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.25);">📍 ${this.escapeHtml(item.room)}</span>` : ''}
+        ${item.isFrenchImmersion ? `<span class="type-badge french">🇫🇷 French Immersion</span>` : ''}
+        <span class="task-deadline ${isCompleted ? 'completed' : 'urgent'}">${isCompleted ? '✓ Completed' : `⏰ ${this.escapeHtml(item.dueText)}`}</span>
+      `;
+    }
+
+    // Full Untruncated Description with preserved line breaks
+    if (descBox) {
+      descBox.textContent = item.description || 'No additional instructions provided for this item.';
+    }
+
+    // French Immersion Note
+    if (frenchBox && frenchNote) {
+      if (item.isFrenchImmersion && item.frenchParentNote) {
+        frenchBox.style.display = 'block';
+        frenchNote.textContent = item.frenchParentNote;
+      } else {
+        frenchBox.style.display = 'none';
+      }
+    }
+
+    // Teacher & Classroom Context
+    if (teacherGrid) {
+      const teacherObj = this.teachers.find(t => 
+        (item.teacher && t.name.toLowerCase().includes(item.teacher.toLowerCase())) ||
+        (item.course && t.course.toLowerCase().includes(item.course.toLowerCase()))
+      ) || {
+        name: item.teacher || 'EDHS Faculty',
+        role: item.course,
+        room: item.room || 'Main Campus',
+        email: 'office@ugdsb.on.ca',
+        section: item.course,
+        protocol: 'Please notify the school attendance line (ext. 100) or email teacher directly.'
+      };
+
+      teacherGrid.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <div>
+            <strong style="color: #fff; font-size: 0.95rem;">${this.escapeHtml(teacherObj.name)}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-secondary); margin-left: 0.5rem;">${this.escapeHtml(teacherObj.role || '')}</span>
+          </div>
+          <div style="display: flex; gap: 0.35rem;">
+            <span class="badge" style="background: rgba(56,189,248,0.15); color: var(--accent-cyan); font-size: 0.75rem;">📍 ${this.escapeHtml(teacherObj.room || item.room || 'EDHS')}</span>
+            ${teacherObj.section ? `<span class="badge" style="background: rgba(168,85,247,0.15); color: #c084fc; font-size: 0.75rem;">Section: ${this.escapeHtml(teacherObj.section)}</span>` : ''}
+          </div>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+          <strong>Email:</strong> <a href="mailto:${teacherObj.email}" style="color: var(--accent-cyan); text-decoration: none;">${this.escapeHtml(teacherObj.email)}</a>
+        </div>
+        ${teacherObj.protocol ? `
+          <div style="font-size: 0.78rem; color: #fde68a; background: rgba(245,158,11,0.12); padding: 0.4rem 0.65rem; border-left: 3px solid #f59e0b; border-radius: 4px; margin-top: 0.4rem;">
+            <strong>Classroom Protocol:</strong> ${this.escapeHtml(teacherObj.protocol)}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // Audit Info
+    if (auditBar) {
+      const email = this.emails.find(e => e.id === item.sourceEmailId || e.subject === item.sourceEmailSubject);
+      const emailDate = email ? new Date(email.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent Digest';
+      auditBar.innerHTML = `
+        <strong>Scanned From:</strong> ${this.escapeHtml(item.sourceEmailSubject || 'Google Classroom Weekly Digest')} • 
+        <strong>Received:</strong> ${emailDate} • 
+        <strong>System ID:</strong> <code>${item.id}</code>
+      `;
+    }
+
+    // Toggle Complete Button
+    if (btnToggle && toggleText) {
+      toggleText.textContent = isCompleted ? '↺ Mark as Pending' : '✓ Mark as Complete';
+      btnToggle.onclick = async () => {
+        await this.toggleTaskStatus(item.id);
+        const refreshed = this.items.find(i => i.id === item.id);
+        if (refreshed) {
+          toggleText.textContent = refreshed.status === 'completed' ? '↺ Mark as Pending' : '✓ Mark as Complete';
+        }
+      };
+    }
+
+    // AI Practice Button
+    if (btnAiPractice) {
+      const canPractice = this.isStudyReadyItem(item);
+      if (canPractice) {
+        btnAiPractice.style.display = 'inline-flex';
+        btnAiPractice.onclick = () => {
+          modal.classList.remove('open');
+          this.openAiPracticeModal(item.id);
+        };
+      } else {
+        btnAiPractice.style.display = 'none';
+      }
+    }
+
+    // Contact Teacher Button
+    if (btnContactTeacher) {
+      btnContactTeacher.onclick = () => {
+        modal.classList.remove('open');
+        this.openTeacherModalWithContext({
+          child: item.childId,
+          course: item.course,
+          teacher: item.teacher,
+          taskTitle: item.title,
+          reason: item.isMissing ? 'missing_work' : (item.actionRequired ? 'test_absence' : 'custom')
+        });
+      };
+    }
+
+    modal.classList.add('open');
   }
 
   // ==========================================================================
