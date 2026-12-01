@@ -7,13 +7,17 @@ class SchoolHubApp {
     this.overview = null;
     this.items = [];
     this.kids = [];
+    this.schools = [];
     this.emails = [];
     this.settings = null;
     this.teachers = [];
+    this.stwdsts = null;
+    this.semestersData = null;
+    this.syncReport = null;
     this.currentQuiz = null;
 
     // Filters
-    this.parentFilters = { child: 'all', type: 'all', search: '' };
+    this.parentFilters = { child: 'all', school: 'all', type: 'all', search: '' };
     this.simonFilter = 'all';
     this.josieFilter = 'all';
 
@@ -24,30 +28,41 @@ class SchoolHubApp {
     this.setupEventListeners();
     this.setupAiModalListeners();
     await this.loadAllData();
+    this.loadStwdsts(false);
     this.setupModalTemplates();
   }
 
   // Fetch all initial state
   async loadAllData() {
     try {
-      const [overviewRes, itemsRes, kidsRes, emailsRes, settingsRes, teachersRes] = await Promise.all([
+      const [overviewRes, itemsRes, kidsRes, schoolsRes, emailsRes, settingsRes, teachersRes, semestersRes, syncReportRes] = await Promise.all([
         fetch('/api/overview').then(r => r.json()),
         fetch('/api/items').then(r => r.json()),
         fetch('/api/kids').then(r => r.json()),
+        fetch('/api/schools').then(r => r.json()).catch(() => []),
         fetch('/api/emails').then(r => r.json()),
         fetch('/api/settings').then(r => r.json()),
-        fetch('/api/teachers').then(r => r.json()).catch(() => [])
+        fetch('/api/teachers').then(r => r.json()).catch(() => []),
+        fetch('/api/semesters').then(r => r.json()).catch(() => null),
+        fetch('/api/sync/report').then(r => r.json()).catch(() => null)
       ]);
 
       this.overview = overviewRes;
       this.items = itemsRes;
       this.kids = kidsRes;
+      this.schools = schoolsRes || [];
       this.emails = emailsRes;
       this.settings = settingsRes;
       this.teachers = teachersRes || [];
+      this.semestersData = semestersRes;
+      this.syncReport = syncReportRes;
 
       this.updateGlobalBadges();
+      this.updateSchoolBranding();
+      this.renderSchoolFilterPills();
+      this.populateTaskSchoolDropdown();
       this.updateKidAvatars();
+      this.renderExamCountdownBanner();
       this.renderCurrentView();
       this.renderSettingsData();
     } catch (err) {
@@ -122,6 +137,84 @@ class SchoolHubApp {
     const formTask = document.getElementById('form-add-task');
     if (formTask) {
       formTask.addEventListener('submit', (e) => this.handleAddTask(e));
+    }
+
+    // Auto-select child's school in Add Task modal when student changes
+    const taskChildSelect = document.getElementById('task-child');
+    if (taskChildSelect) {
+      taskChildSelect.addEventListener('change', (e) => {
+        const kid = this.kids.find(k => k.id === e.target.value);
+        const taskSchoolSelect = document.getElementById('task-school');
+        if (taskSchoolSelect && kid?.schoolId) {
+          taskSchoolSelect.value = kid.schoolId;
+        }
+      });
+    }
+
+    // Multi-School Settings Listeners
+    const formAddSchool = document.getElementById('form-add-school');
+    if (formAddSchool) {
+      formAddSchool.addEventListener('submit', (e) => this.handleAddSchool(e));
+    }
+
+    const simonSchoolSelect = document.getElementById('setting-simon-school');
+    if (simonSchoolSelect) {
+      simonSchoolSelect.addEventListener('change', (e) => this.handleStudentSchoolChange('simon', e.target.value));
+    }
+
+    const josieSchoolSelect = document.getElementById('setting-josie-school');
+    if (josieSchoolSelect) {
+      josieSchoolSelect.addEventListener('change', (e) => this.handleStudentSchoolChange('josie', e.target.value));
+    }
+
+    // STWDSTS Refresh
+    const btnRefreshStwdsts = document.getElementById('btn-refresh-stwdsts');
+    if (btnRefreshStwdsts) {
+      btnRefreshStwdsts.addEventListener('click', () => this.loadStwdsts(true));
+    }
+
+    // Semester Switcher & Calendar Modal
+    const btnOpenSemester = document.getElementById('btn-open-semester-modal');
+    const modalSemester = document.getElementById('modal-semester');
+    const btnCloseSemester = document.getElementById('btn-close-semester-modal');
+    if (btnOpenSemester && modalSemester) {
+      btnOpenSemester.addEventListener('click', () => {
+        this.renderSemesterModal();
+        modalSemester.classList.add('open');
+      });
+    }
+    if (btnCloseSemester && modalSemester) {
+      btnCloseSemester.addEventListener('click', () => modalSemester.classList.remove('open'));
+    }
+
+    const formCal = document.getElementById('form-academic-calendar');
+    if (formCal) {
+      formCal.addEventListener('submit', (e) => this.handleSaveAcademicCalendar(e));
+    }
+
+    const btnRollover = document.getElementById('btn-trigger-rollover');
+    if (btnRollover) {
+      btnRollover.addEventListener('click', () => this.handleSemesterRollover());
+    }
+
+    // Sync Inspector Quick Sync
+    const btnInspectorSync = document.getElementById('btn-inspector-sync-now');
+    if (btnInspectorSync) {
+      btnInspectorSync.addEventListener('click', () => this.triggerSync());
+    }
+
+    // Course & Teacher Editor Forms
+    const formCourseSimon = document.getElementById('form-add-course-simon');
+    if (formCourseSimon) {
+      formCourseSimon.addEventListener('submit', (e) => this.handleAddCourse(e, 'simon'));
+    }
+    const formCourseJosie = document.getElementById('form-add-course-josie');
+    if (formCourseJosie) {
+      formCourseJosie.addEventListener('submit', (e) => this.handleAddCourse(e, 'josie'));
+    }
+    const formAddTeacher = document.getElementById('form-add-teacher');
+    if (formAddTeacher) {
+      formAddTeacher.addEventListener('submit', (e) => this.handleAddTeacher(e));
     }
 
     // Parent Child Filters
@@ -367,6 +460,157 @@ class SchoolHubApp {
     }
   }
 
+  // Update brand header, student hero subtitles, and school card titles dynamically
+  updateSchoolBranding() {
+    const brandSubtitle = document.getElementById('brand-subtitle');
+    if (brandSubtitle && this.schools.length > 0) {
+      const codes = this.schools.map(s => s.shortName).join(' • ');
+      brandSubtitle.textContent = `Upper Grand District School Board • ${codes}`;
+    }
+
+    const simon = this.kids.find(k => k.id === 'simon');
+    const josie = this.kids.find(k => k.id === 'josie');
+
+    const simonSchool = this.schools.find(s => s.id === simon?.schoolId);
+    const josieSchool = this.schools.find(s => s.id === josie?.schoolId);
+
+    const simonSub = document.getElementById('simon-school-subtitle');
+    if (simonSub && simonSchool) {
+      simonSub.textContent = `Grade 9 • ${simonSchool.name} (${simonSchool.shortName})`;
+    }
+    const josieSub = document.getElementById('josie-school-subtitle');
+    if (josieSub && josieSchool) {
+      josieSub.textContent = `Grade 11 • ${josieSchool.name} (${josieSchool.shortName})`;
+    }
+
+    const simonHeroSub = document.getElementById('simon-hero-subtitle');
+    if (simonHeroSub && simonSchool) {
+      simonHeroSub.textContent = `${simonSchool.name} (${simonSchool.shortName}) • Grade 9${simonSchool.mascot ? ` • ${simonSchool.mascot}` : ''}`;
+    }
+    const josieHeroSub = document.getElementById('josie-hero-subtitle');
+    if (josieHeroSub && josieSchool) {
+      josieHeroSub.textContent = `${josieSchool.name} (${josieSchool.shortName}) • Grade 11${josieSchool.mascot ? ` • ${josieSchool.mascot}` : ''}`;
+    }
+
+    const simonConfigTag = document.getElementById('simon-config-school-tag');
+    if (simonConfigTag && simonSchool) {
+      simonConfigTag.textContent = `${simonSchool.name} (${simonSchool.shortName})`;
+    }
+    const josieConfigTag = document.getElementById('josie-config-school-tag');
+    if (josieConfigTag && josieSchool) {
+      josieConfigTag.textContent = `${josieSchool.name} (${josieSchool.shortName})`;
+    }
+  }
+
+  // Render dynamic School Filter pills in Parent Command Center
+  renderSchoolFilterPills() {
+    const container = document.getElementById('parent-school-filters');
+    if (!container) return;
+
+    const pills = [
+      `<button class="filter-pill ${this.parentFilters.school === 'all' ? 'active' : ''}" data-filter-school="all">All Schools</button>`,
+      ...this.schools.map(s => `
+        <button class="filter-pill ${this.parentFilters.school === s.id ? 'active' : ''}" data-filter-school="${this.escapeHtml(s.id)}">
+          ${this.escapeHtml(s.icon || '🏫')} ${this.escapeHtml(s.shortName)}
+        </button>
+      `)
+    ];
+    container.innerHTML = pills.join('');
+
+    container.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.parentFilters.school = btn.getAttribute('data-filter-school');
+        this.renderParentView();
+      });
+    });
+  }
+
+  populateTaskSchoolDropdown() {
+    const select = document.getElementById('task-school');
+    if (!select) return;
+    const simon = this.kids.find(k => k.id === 'simon');
+    const options = this.schools.map(s =>
+      `<option value="${this.escapeHtml(s.id)}" ${simon?.schoolId === s.id ? 'selected' : ''}>${this.escapeHtml(s.shortName)} — ${this.escapeHtml(s.name)}</option>`
+    );
+    options.push('<option value="ugdsb">UGDSB (Board-Wide)</option>');
+    select.innerHTML = options.join('');
+  }
+
+  // Render Multi-School Campus Cards in Parent Command Center
+  renderSchoolCards() {
+    const grid = document.getElementById('schools-cards-grid');
+    if (!grid) return;
+
+    const schoolsList = this.overview?.schools || this.schools || [];
+    if (schoolsList.length === 0) {
+      grid.innerHTML = '';
+      return;
+    }
+
+    grid.innerHTML = schoolsList.map(school => {
+      const students = school.students || this.kids.filter(k => k.schoolId === school.id).map(k => ({
+        id: k.id,
+        name: k.shortName || k.name,
+        grade: k.grade
+      }));
+      const pendingCount = school.pendingItems ?? this.items.filter(i => i.schoolId === school.id && i.status === 'pending').length;
+
+      return `
+        <div class="card metric-card card-school card-school-${this.escapeHtml(school.id)}" style="--school-accent: ${this.escapeHtml(school.color || '#0ea5e9')}">
+          <div class="metric-top">
+            <div class="metric-avatar edhs-avatar" style="background: rgba(255,255,255,0.08) !important; border-color: ${this.escapeHtml(school.color || '#0ea5e9')}66;">${this.escapeHtml(school.icon || '🏫')}</div>
+            <div class="metric-info">
+              <span class="metric-kid-name">${this.escapeHtml(school.name)}</span>
+              <span class="metric-kid-grade">${this.escapeHtml(school.shortName)} • ${this.escapeHtml(school.mascot || school.board || 'UGDSB')}</span>
+            </div>
+            <div class="metric-badge edhs-badge" style="background: ${this.escapeHtml(school.color || '#0ea5e9')}26; color: #e2e8f0; border: 1px solid ${this.escapeHtml(school.color || '#0ea5e9')}55;">${this.escapeHtml(school.hours || 'UGDSB')}</div>
+          </div>
+
+          <div class="school-student-chips">
+            ${students.length > 0 ? students.map(st => `
+              <span class="school-student-pill ${this.escapeHtml(st.id)}">${st.id === 'simon' ? '🎒' : '🔬'} ${this.escapeHtml(st.name)} (${this.escapeHtml(st.grade.split(' ')[0] + ' ' + (st.grade.split(' ')[1] || ''))})</span>
+            `).join('') : '<span class="school-student-pill">Monitored School</span>'}
+            <span class="school-student-pill">${pendingCount} Active Item${pendingCount === 1 ? '' : 's'}</span>
+          </div>
+
+          <div class="edhs-contact-bar">
+            ${school.address ? `<span>📍 ${this.escapeHtml(school.address)}</span>` : ''}
+            ${school.phone ? `<span>📞 ${this.escapeHtml(school.phone)} ${school.attendanceExt ? `<small>(${this.escapeHtml(school.attendanceExt)})</small>` : ''}</span>` : ''}
+          </div>
+
+          <div class="edhs-social-row">
+            ${school.instagramUrl ? `
+              <a href="${this.escapeHtml(school.instagramUrl)}" target="_blank" rel="noopener noreferrer" class="instagram-pill-link">
+                <span class="ig-icon">📸</span>
+                <span class="ig-handle">${this.escapeHtml(school.instagramHandle || 'Instagram')}</span>
+                <span class="ig-badge">Student Council</span>
+                <span class="ig-arrow">↗</span>
+              </a>
+            ` : ''}
+            ${school.websiteUrl ? `
+              <a href="${this.escapeHtml(school.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="school-web-link">
+                <span>🌐 ${this.escapeHtml(school.shortName)} Official Site ↗</span>
+              </a>
+            ` : ''}
+          </div>
+
+          ${school.bulletins && school.bulletins.length > 0 ? `
+            <div class="bulletin-highlight">
+              ${school.bulletins.map(b => `
+                <div class="bulletin-item">
+                  <span class="bulletin-tag">${this.escapeHtml(b.tag)}</span>
+                  <span class="bulletin-text">${this.escapeHtml(b.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   // Master Render Switcher
   renderCurrentView() {
     switch (this.currentView) {
@@ -467,16 +711,22 @@ class SchoolHubApp {
       banner.style.display = 'none';
     }
 
-    // 2. Metrics Cards
+    // 2. Metrics Cards & Ops Banners
+    this.renderSchoolCards();
+    this.renderExamCountdownBanner();
+    if (this.stwdsts) this.renderStwdstsBanner();
+
     // Simon
     const simonPendingEl = document.getElementById('simon-pending-count');
     const simonCompletedEl = document.getElementById('simon-completed-count');
+    const simonTestsEl = document.getElementById('simon-tests-count');
     const simonProgressPct = document.getElementById('simon-progress-pct');
     const simonProgressBar = document.getElementById('simon-progress-bar');
     const simonStatusBadge = document.getElementById('simon-status-badge');
 
     if (simonPendingEl) simonPendingEl.textContent = this.overview.simon.pending;
     if (simonCompletedEl) simonCompletedEl.textContent = this.overview.simon.completed;
+    if (simonTestsEl) simonTestsEl.textContent = this.overview.simon.tests ?? 0;
     if (simonProgressPct) simonProgressPct.textContent = `${this.overview.simon.percentDone}%`;
     if (simonProgressBar) simonProgressBar.style.width = `${this.overview.simon.percentDone}%`;
     if (simonStatusBadge) simonStatusBadge.textContent = `${this.overview.simon.pending} To Do`;
@@ -484,12 +734,14 @@ class SchoolHubApp {
     // Josie
     const josiePendingEl = document.getElementById('josie-pending-count');
     const josieCompletedEl = document.getElementById('josie-completed-count');
+    const josieTestsEl = document.getElementById('josie-tests-count');
     const josieProgressPct = document.getElementById('josie-progress-pct');
     const josieProgressBar = document.getElementById('josie-progress-bar');
     const josieStatusBadge = document.getElementById('josie-status-badge');
 
     if (josiePendingEl) josiePendingEl.textContent = this.overview.josie.pending;
     if (josieCompletedEl) josieCompletedEl.textContent = this.overview.josie.completed;
+    if (josieTestsEl) josieTestsEl.textContent = this.overview.josie.tests ?? 0;
     if (josieProgressPct) josieProgressPct.textContent = `${this.overview.josie.percentDone}%`;
     if (josieProgressBar) josieProgressBar.style.width = `${this.overview.josie.percentDone}%`;
     if (josieStatusBadge) josieStatusBadge.textContent = `${this.overview.josie.pending} To Do`;
@@ -499,6 +751,10 @@ class SchoolHubApp {
 
     if (this.parentFilters.child !== 'all') {
       filtered = filtered.filter(i => i.childId === this.parentFilters.child || (this.parentFilters.child === 'both' && i.childId === 'both') || (this.parentFilters.type === 'policy' && i.childId === 'both'));
+    }
+
+    if (this.parentFilters.school && this.parentFilters.school !== 'all') {
+      filtered = filtered.filter(i => i.schoolId === this.parentFilters.school);
     }
 
     if (this.parentFilters.type !== 'all') {
@@ -514,9 +770,11 @@ class SchoolHubApp {
     if (this.parentFilters.search) {
       const q = this.parentFilters.search;
       filtered = filtered.filter(i =>
-        i.title.toLowerCase().includes(q) ||
-        i.course.toLowerCase().includes(q) ||
-        i.teacher.toLowerCase().includes(q) ||
+        (i.title || '').toLowerCase().includes(q) ||
+        (i.course || '').toLowerCase().includes(q) ||
+        (i.teacher || '').toLowerCase().includes(q) ||
+        (i.schoolName || '').toLowerCase().includes(q) ||
+        (i.schoolShortName || '').toLowerCase().includes(q) ||
         (i.description && i.description.toLowerCase().includes(q))
       );
     }
@@ -549,9 +807,13 @@ class SchoolHubApp {
     this.updateKidAvatars();
     const simonKid = this.kids.find(k => k.id === 'simon');
     const chipsBar = document.getElementById('simon-course-chips');
-    if (chipsBar && simonKid && simonKid.courses) {
-      chipsBar.innerHTML = `<span class="course-chips-label">Courses:</span>` + 
-        simonKid.courses.map(c => `<span class="course-chip"><strong>${this.escapeHtml(c.name)}</strong> (${this.escapeHtml(c.teacher)})</span>`).join('');
+    if (chipsBar && simonKid) {
+      const courses = simonKid.courses || [];
+      chipsBar.innerHTML = `<span class="course-chips-label">Courses (${this.escapeHtml(simonKid.schoolShortName || 'WSS')}):</span>` + (
+        courses.length > 0
+          ? courses.map(c => `<span class="course-chip"><strong>${this.escapeHtml(c.name)}</strong> (${this.escapeHtml(c.teacher)})</span>`).join('')
+          : `<span class="course-chip">Courses will auto-populate when Gmail syncs Westside Secondary School emails</span>`
+      );
     }
 
     const simonItems = this.items.filter(i => i.childId === 'simon');
@@ -725,6 +987,7 @@ class SchoolHubApp {
             </div>
             <div class="email-header-right">
               <span class="email-date">${dateFormatted}</span>
+              ${email.schoolShortName ? `<span class="school-badge-pill school-${this.escapeHtml(email.schoolId || 'ugdsb')}">${this.escapeHtml(email.schoolShortName)}</span>` : ''}
               <span class="badge" style="background: rgba(255,255,255,0.08); font-size: 0.72rem;">${relatedItems.length} Parsed Tasks</span>
               <button class="email-expand-toggle">▼</button>
             </div>
@@ -790,26 +1053,507 @@ class SchoolHubApp {
     if (intervalField) intervalField.value = this.settings.gmail?.pollIntervalMinutes || 15;
     if (mailboxField) mailboxField.value = this.settings.gmail?.mailbox || 'INBOX';
 
-    // Simon classes
+    const encBadge = document.getElementById('gmail-encryption-badge');
+    if (encBadge) {
+      encBadge.style.display = this.settings.gmail?.passwordEncrypted ? 'inline-flex' : 'none';
+    }
+
+    this.renderSyncInspector();
+
+    // Populate student school selectors
+    const simon = this.kids.find(k => k.id === 'simon');
+    const josie = this.kids.find(k => k.id === 'josie');
+
+    const simonSchoolSelect = document.getElementById('setting-simon-school');
+    if (simonSchoolSelect && this.schools.length > 0) {
+      simonSchoolSelect.innerHTML = this.schools.map(s =>
+        `<option value="${this.escapeHtml(s.id)}" ${simon?.schoolId === s.id ? 'selected' : ''}>${this.escapeHtml(s.icon || '🏫')} ${this.escapeHtml(s.name)} (${this.escapeHtml(s.shortName)})</option>`
+      ).join('');
+    }
+
+    const josieSchoolSelect = document.getElementById('setting-josie-school');
+    if (josieSchoolSelect && this.schools.length > 0) {
+      josieSchoolSelect.innerHTML = this.schools.map(s =>
+        `<option value="${this.escapeHtml(s.id)}" ${josie?.schoolId === s.id ? 'selected' : ''}>${this.escapeHtml(s.icon || '🏫')} ${this.escapeHtml(s.name)} (${this.escapeHtml(s.shortName)})</option>`
+      ).join('');
+    }
+
+    // Simon classes (with remove button)
     const simonClassesBox = document.getElementById('simon-classes-display');
-    if (simonClassesBox && this.kids.length > 0) {
-      const simon = this.kids.find(k => k.id === 'simon');
-      if (simon) {
-        simonClassesBox.innerHTML = simon.courses.map(c => `
-          <span class="course-chip"><strong>${c.name}</strong> • ${c.teacher}</span>
-        `).join('');
+    if (simonClassesBox && simon) {
+      simonClassesBox.innerHTML = (simon.courses || []).length > 0
+        ? simon.courses.map((c, idx) => `
+            <span class="course-chip">
+              <strong>${this.escapeHtml(c.name)}</strong> • ${this.escapeHtml(c.teacher)}${c.room ? ` (${this.escapeHtml(c.room)})` : ''}
+              <button type="button" class="course-chip-remove" data-kid="simon" data-idx="${idx}" title="Remove course">&times;</button>
+            </span>
+          `).join('')
+        : '<span class="course-chip">No courses yet — add one below or sync Gmail to auto-discover Westside classes</span>';
+
+      simonClassesBox.querySelectorAll('.course-chip-remove').forEach(btn => {
+        btn.addEventListener('click', () => this.handleRemoveCourse('simon', btn.getAttribute('data-idx')));
+      });
+    }
+
+    // Josie classes (with remove button)
+    const josieClassesBox = document.getElementById('josie-classes-display');
+    if (josieClassesBox && josie) {
+      josieClassesBox.innerHTML = (josie.courses || []).length > 0
+        ? josie.courses.map((c, idx) => `
+            <span class="course-chip">
+              <strong>${this.escapeHtml(c.name)}</strong> • ${this.escapeHtml(c.teacher)}${c.room ? ` (${this.escapeHtml(c.room)})` : ''}
+              <button type="button" class="course-chip-remove" data-kid="josie" data-idx="${idx}" title="Remove course">&times;</button>
+            </span>
+          `).join('')
+        : '<span class="course-chip">No courses yet — add one below or sync Gmail</span>';
+
+      josieClassesBox.querySelectorAll('.course-chip-remove').forEach(btn => {
+        btn.addEventListener('click', () => this.handleRemoveCourse('josie', btn.getAttribute('data-idx')));
+      });
+    }
+
+    // Teacher Directory Manager list
+    const teachersListEl = document.getElementById('settings-teachers-list');
+    if (teachersListEl) {
+      teachersListEl.innerHTML = (this.teachers || []).length > 0
+        ? this.teachers.map(t => `
+            <div class="settings-school-row">
+              <div class="settings-school-row-info">
+                <div class="settings-school-row-title">
+                  ${this.escapeHtml(t.name)}
+                  ${t.schoolShortName ? `<span class="school-badge-pill school-${this.escapeHtml(t.schoolId || 'ugdsb')}">${this.escapeHtml(t.schoolShortName)}</span>` : ''}
+                  <span class="child-badge ${t.studentId === 'simon' ? 'simon' : (t.studentId === 'josie' ? 'josie' : 'both')}" style="font-size: 0.65rem;">${this.escapeHtml((t.studentId || 'both').toUpperCase())}</span>
+                </div>
+                <div class="settings-school-row-meta">
+                  ${this.escapeHtml(t.course || '')}${t.room ? ` • 📍 ${this.escapeHtml(t.room)}` : ''}${t.email ? ` • ${this.escapeHtml(t.email)}` : ''}
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm btn-delete-teacher" data-teacher-id="${this.escapeHtml(t.id)}">Remove</button>
+            </div>
+          `).join('')
+        : '<p style="font-size: 0.8rem; color: var(--text-muted);">No teachers configured yet.</p>';
+
+      teachersListEl.querySelectorAll('.btn-delete-teacher').forEach(btn => {
+        btn.addEventListener('click', () => this.handleDeleteTeacher(btn.getAttribute('data-teacher-id')));
+      });
+    }
+
+    // Configured Schools List in Settings
+    const schoolsListEl = document.getElementById('settings-schools-list');
+    if (schoolsListEl) {
+      schoolsListEl.innerHTML = this.schools.map(s => {
+        const assignedNames = this.kids.filter(k => k.schoolId === s.id).map(k => k.shortName || k.name).join(', ') || 'Unassigned';
+        return `
+          <div class="settings-school-row">
+            <div class="settings-school-row-info">
+              <div class="settings-school-row-title">${this.escapeHtml(s.icon || '🏫')} ${this.escapeHtml(s.name)} <span class="school-badge-pill school-${this.escapeHtml(s.id)}">${this.escapeHtml(s.shortName)}</span></div>
+              <div class="settings-school-row-meta">
+                Students: <strong>${this.escapeHtml(assignedNames)}</strong>
+                ${s.phone ? ` • 📞 ${this.escapeHtml(s.phone)}` : ''}
+                ${s.websiteUrl ? ` • <a href="${this.escapeHtml(s.websiteUrl)}" target="_blank" rel="noopener" style="color: #7dd3fc;">Website ↗</a>` : ''}
+              </div>
+            </div>
+            ${this.schools.length > 1 && s.id !== 'wss' && s.id !== 'edhs' ? `
+              <button type="button" class="btn btn-danger btn-sm btn-delete-school" data-school-id="${this.escapeHtml(s.id)}">Remove</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      schoolsListEl.querySelectorAll('.btn-delete-school').forEach(btn => {
+        btn.addEventListener('click', () => this.handleDeleteSchool(btn.getAttribute('data-school-id')));
+      });
+    }
+  }
+
+  async handleStudentSchoolChange(kidId, schoolId) {
+    try {
+      const res = await fetch(`/api/kids/${kidId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schoolId })
+      });
+      if (!res.ok) throw new Error('Failed to update student school');
+      await this.loadAllData();
+      const school = this.schools.find(s => s.id === schoolId);
+      this.showToast(`Updated ${kidId === 'simon' ? 'Simon' : 'Josie'}'s school to ${school?.name || schoolId}!`, 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Failed to update student school', 'warn');
+    }
+  }
+
+  async handleAddSchool(e) {
+    e.preventDefault();
+    const name = document.getElementById('new-school-name')?.value.trim();
+    const shortName = document.getElementById('new-school-short')?.value.trim().toUpperCase();
+    const websiteUrl = document.getElementById('new-school-url')?.value.trim();
+    const phone = document.getElementById('new-school-phone')?.value.trim();
+    const address = document.getElementById('new-school-address')?.value.trim();
+    const emailPatterns = document.getElementById('new-school-patterns')?.value.trim();
+
+    if (!name) return;
+
+    try {
+      const res = await fetch('/api/schools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, shortName, websiteUrl, phone, address, emailPatterns })
+      });
+      if (!res.ok) throw new Error('Failed to add school');
+      document.getElementById('form-add-school')?.reset();
+      await this.loadAllData();
+      this.showToast(`Added ${name} (${shortName}) to your schools!`, 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not add school', 'warn');
+    }
+  }
+
+  async handleDeleteSchool(schoolId) {
+    if (!confirm('Remove this school from your configured list?')) return;
+    try {
+      const res = await fetch(`/api/schools/${schoolId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete school');
+      await this.loadAllData();
+      this.showToast('School removed', 'info');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not remove school', 'warn');
+    }
+  }
+
+  // ==========================================================================
+  // STWDSTS BUS & WEATHER MONITOR
+  // ==========================================================================
+  async loadStwdsts(forceRefresh = false) {
+    const btn = document.getElementById('btn-refresh-stwdsts');
+    if (btn && forceRefresh) btn.innerHTML = '<span>⏳ Checking...</span>';
+    try {
+      const res = await fetch(`/api/stwdsts${forceRefresh ? '?refresh=true' : ''}`);
+      this.stwdsts = await res.json();
+      this.renderStwdstsBanner();
+      if (forceRefresh) this.showToast('STWDSTS bus status refreshed', 'info');
+    } catch (err) {
+      console.warn('STWDSTS fetch error:', err);
+    } finally {
+      if (btn && forceRefresh) btn.innerHTML = '<span>🔄 Check Now</span>';
+    }
+  }
+
+  renderStwdstsBanner() {
+    if (!this.stwdsts) return;
+    const card = document.getElementById('stwdsts-card');
+    const noticeEl = document.getElementById('stwdsts-notice-text');
+    const divRow = document.getElementById('stwdsts-divisions-row');
+    const checkedEl = document.getElementById('stwdsts-checked-at');
+
+    if (card) {
+      card.classList.toggle('stwdsts-alert', this.stwdsts.overallStatus === 'alert');
+    }
+    if (noticeEl) {
+      noticeEl.textContent = this.stwdsts.noticeText || 'STWDSTS Bus Status';
+    }
+    if (checkedEl && this.stwdsts.checkedAt) {
+      const t = new Date(this.stwdsts.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      checkedEl.textContent = `Checked ${t}`;
+    }
+    if (divRow && Array.isArray(this.stwdsts.divisions)) {
+      divRow.innerHTML = this.stwdsts.divisions.map(d => `
+        <div class="stwdsts-div-pill ${this.escapeHtml(d.status)}" style="--div-color: ${this.escapeHtml(d.badgeColor || '#10b981')}">
+          <div class="stwdsts-div-top">
+            <span class="stwdsts-div-name">${this.escapeHtml(d.name)}</span>
+            <span class="stwdsts-status-tag ${this.escapeHtml(d.status)}">${this.escapeHtml(d.statusLabel)}</span>
+          </div>
+          <div class="stwdsts-div-meta">
+            <strong>${this.escapeHtml(d.schoolShortName)}</strong> (${this.escapeHtml(d.studentName)}) • ${this.escapeHtml(d.region)}
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // ==========================================================================
+  // SEMESTER 1 EXAM COUNTDOWN & SEMESTER 2 SWITCHER
+  // ==========================================================================
+  renderExamCountdownBanner() {
+    const cal = this.semestersData?.academicCalendar || this.overview?.academicCalendar;
+    if (!cal) return;
+
+    const titleEl = document.getElementById('semester-banner-title');
+    const subEl = document.getElementById('semester-banner-subtitle');
+    const daysEl = document.getElementById('exam-days-remaining');
+    const lblEl = document.getElementById('exam-days-label');
+    const summaryEl = document.getElementById('exam-upcoming-summary');
+
+    if (titleEl) {
+      titleEl.textContent = `${cal.activeSemester} (${cal.schoolYear}) • Exam Countdown`;
+    }
+
+    const fmtDate = (iso) => {
+      if (!iso) return '';
+      const d = new Date(`${iso}T12:00:00`);
+      return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    if (subEl) {
+      const nextPart = cal.activeSemester === 'Semester 1' && cal.semester2Start
+        ? ` • Sem 2 Starts ${fmtDate(cal.semester2Start)}`
+        : '';
+      subEl.textContent = `Final Evaluations: ${fmtDate(cal.examStart)} – ${fmtDate(cal.examEnd)}${nextPart}`;
+    }
+
+    const now = new Date();
+    const start = new Date(`${cal.examStart}T00:00:00`);
+    const end = new Date(`${cal.examEnd}T23:59:59`);
+    const diffDays = Math.ceil((start.getTime() - now.getTime()) / 86400000);
+
+    if (daysEl && lblEl) {
+      if (now >= start && now <= end) {
+        daysEl.textContent = 'NOW';
+        lblEl.textContent = 'Final Exams Underway';
+      } else if (diffDays > 0) {
+        daysEl.textContent = String(diffDays);
+        lblEl.textContent = diffDays === 1 ? 'day to final exams' : 'days to final exams';
+      } else {
+        daysEl.textContent = '✓';
+        lblEl.textContent = 'Ready for Rollover';
       }
     }
 
-    // Josie classes
-    const josieClassesBox = document.getElementById('josie-classes-display');
-    if (josieClassesBox && this.kids.length > 0) {
-      const josie = this.kids.find(k => k.id === 'josie');
-      if (josie) {
-        josieClassesBox.innerHTML = josie.courses.map(c => `
-          <span class="course-chip"><strong>${c.name}</strong> • ${c.teacher}</span>
+    if (summaryEl) {
+      const exams = this.overview?.examAndCulminating || this.items.filter(i => i.status === 'pending' && i.type === 'test_quiz');
+      const simonExams = exams.filter(i => i.childId === 'simon').length;
+      const josieExams = exams.filter(i => i.childId === 'josie').length;
+      const archivedCount = (this.semestersData?.archivedSemesters || []).length;
+
+      summaryEl.innerHTML = `
+        <div class="exam-mini-row">
+          <span>🎒 Simon (WSS) Tests / Exams</span>
+          <strong>${simonExams} upcoming</strong>
+        </div>
+        <div class="exam-mini-row">
+          <span>🔬 Josie (EDHS) Tests / Exams</span>
+          <strong>${josieExams} upcoming</strong>
+        </div>
+        <div class="exam-mini-row">
+          <span>📚 Archived Semesters</span>
+          <strong>${archivedCount} saved</strong>
+        </div>
+      `;
+    }
+  }
+
+  renderSemesterModal() {
+    const cal = this.semestersData?.academicCalendar || this.overview?.academicCalendar;
+    const archived = this.semestersData?.archivedSemesters || [];
+
+    if (cal) {
+      const semEl = document.getElementById('cal-active-semester');
+      const exStart = document.getElementById('cal-exam-start');
+      const exEnd = document.getElementById('cal-exam-end');
+      const s2Start = document.getElementById('cal-sem2-start');
+      if (semEl) semEl.value = cal.activeSemester || 'Semester 1';
+      if (exStart) exStart.value = cal.examStart || '2027-01-26';
+      if (exEnd) exEnd.value = cal.examEnd || '2027-02-01';
+      if (s2Start) s2Start.value = cal.semester2Start || '2027-02-04';
+    }
+
+    const listEl = document.getElementById('archived-semesters-list');
+    if (listEl) {
+      if (archived.length === 0) {
+        listEl.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">No archived semesters yet. When Semester 1 ends in February, click "Archive Current Semester & Start Next Semester" to preserve Semester 1 history and start Semester 2 fresh.</p>`;
+      } else {
+        listEl.innerHTML = archived.map(sem => `
+          <div class="archived-sem-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <strong style="color: #fff;">${this.escapeHtml(sem.label)}</strong>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Archived ${new Date(sem.archivedAt).toLocaleDateString('en-CA')}</span>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">
+              Total items: <strong>${sem.stats?.totalItems || 0}</strong> (${sem.stats?.completedItems || 0} completed) •
+              Simon: <strong>${sem.stats?.simonItems || 0}</strong> • Josie: <strong>${sem.stats?.josieItems || 0}</strong>
+            </div>
+          </div>
         `).join('');
       }
+    }
+  }
+
+  async handleSaveAcademicCalendar(e) {
+    e.preventDefault();
+    const activeSemester = document.getElementById('cal-active-semester')?.value;
+    const examStart = document.getElementById('cal-exam-start')?.value;
+    const examEnd = document.getElementById('cal-exam-end')?.value;
+    const semester2Start = document.getElementById('cal-sem2-start')?.value;
+
+    try {
+      const res = await fetch('/api/semesters/calendar', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activeSemester, examStart, examEnd, semester2Start })
+      });
+      if (!res.ok) throw new Error('Failed to save calendar');
+      await this.loadAllData();
+      this.renderSemesterModal();
+      this.showToast('Academic calendar & exam dates saved!', 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not save calendar dates', 'warn');
+    }
+  }
+
+  async handleSemesterRollover() {
+    const cal = this.semestersData?.academicCalendar || this.overview?.academicCalendar;
+    const nextSem = cal?.activeSemester === 'Semester 1' ? 'Semester 2' : 'Semester 1';
+    if (!confirm(`Archive all current ${cal?.activeSemester || 'Semester 1'} tasks and courses and switch the dashboard to ${nextSem}? Your archived data stays saved in Archived Semesters.`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/semesters/rollover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nextSemester: nextSem, clearCourses: true })
+      });
+      if (!res.ok) throw new Error('Rollover failed');
+      await this.loadAllData();
+      this.renderSemesterModal();
+      this.showToast(`Archived ${cal?.activeSemester || 'Semester 1'} and switched to ${nextSem}!`, 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Semester rollover failed', 'warn');
+    }
+  }
+
+  // ==========================================================================
+  // GMAIL SYNC INSPECTOR
+  // ==========================================================================
+  renderSyncInspector() {
+    const summaryEl = document.getElementById('sync-inspector-summary');
+    const statsEl = document.getElementById('sync-inspector-stats');
+    const logEl = document.getElementById('sync-inspector-log');
+    if (!summaryEl || !statsEl || !logEl) return;
+
+    const report = this.syncReport;
+    if (!report || report.empty) {
+      summaryEl.textContent = 'No sync report recorded yet. Click "Sync & Inspect" to view per-school (WSS/EDHS) and per-student match details.';
+      statsEl.innerHTML = '';
+      logEl.innerHTML = '';
+      return;
+    }
+
+    const ts = report.timestamp ? new Date(report.timestamp).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    summaryEl.textContent = report.success === false
+      ? `Last sync (${ts}) failed: ${report.error || 'Unknown error'}`
+      : `Last sync (${ts} • ${report.mode === 'live' ? 'Live Gmail' : 'Sample Mode'}): scanned ${report.fetchedCount || 0} school email(s), added ${report.newItemsCount || 0} new task(s), skipped ${report.skippedCount || 0}.`;
+
+    const schoolChips = Object.entries(report.bySchool || {})
+      .map(([code, count]) => `<span class="sync-stat-chip">🏫 ${this.escapeHtml(code)}: ${count}</span>`)
+      .join('');
+    const studentChips = `
+      <span class="sync-stat-chip">🎒 Simon: ${report.byStudent?.simon || 0}</span>
+      <span class="sync-stat-chip">🔬 Josie: ${report.byStudent?.josie || 0}</span>
+      <span class="sync-stat-chip">⏭️ Skipped: ${report.skippedCount || 0}</span>
+    `;
+    statsEl.innerHTML = schoolChips + studentChips;
+
+    const entries = report.emailLog || [];
+    if (entries.length === 0) {
+      logEl.innerHTML = '<div style="font-size: 0.78rem; color: var(--text-muted);">No emails logged in last sync.</div>';
+      return;
+    }
+
+    logEl.innerHTML = entries.map(entry => `
+      <div class="sync-log-row ${entry.status === 'skipped' ? 'skipped' : 'matched'}">
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${this.escapeHtml(entry.subject || '(No Subject)')}</div>
+          <div style="font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            ${this.escapeHtml(entry.sender || '')} • ${this.escapeHtml(entry.reason || '')}
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.35rem; align-items: center; flex-shrink: 0;">
+          ${entry.schoolShortName ? `<span class="school-badge-pill school-${this.escapeHtml(entry.schoolId || 'ugdsb')}">${this.escapeHtml(entry.schoolShortName)}</span>` : ''}
+          ${entry.status === 'matched' && entry.childId ? `<span class="child-badge ${this.escapeHtml(entry.childId)}" style="font-size: 0.65rem;">${this.escapeHtml(entry.childId.toUpperCase())}</span>` : '<span class="badge" style="font-size: 0.65rem; background: rgba(100,116,139,0.25);">SKIPPED</span>'}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==========================================================================
+  // COURSE & TEACHER EDITOR HANDLERS
+  // ==========================================================================
+  async handleAddCourse(e, kidId) {
+    e.preventDefault();
+    const name = document.getElementById(`course-name-${kidId}`)?.value.trim();
+    const teacher = document.getElementById(`course-teacher-${kidId}`)?.value.trim();
+    const room = document.getElementById(`course-room-${kidId}`)?.value.trim();
+    const email = document.getElementById(`course-email-${kidId}`)?.value.trim();
+    if (!name) return;
+
+    try {
+      const res = await fetch(`/api/kids/${kidId}/courses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, teacher, room, email })
+      });
+      if (!res.ok) throw new Error('Failed to add course');
+      document.getElementById(`form-add-course-${kidId}`)?.reset();
+      await this.loadAllData();
+      this.showToast(`Added "${name}" to ${kidId === 'simon' ? 'Simon' : 'Josie'}'s courses!`, 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not add course', 'warn');
+    }
+  }
+
+  async handleRemoveCourse(kidId, index) {
+    try {
+      const res = await fetch(`/api/kids/${kidId}/courses/${index}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to remove course');
+      await this.loadAllData();
+      this.showToast('Course removed', 'info');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not remove course', 'warn');
+    }
+  }
+
+  async handleAddTeacher(e) {
+    e.preventDefault();
+    const studentId = document.getElementById('new-teacher-student')?.value || 'simon';
+    const name = document.getElementById('new-teacher-name')?.value.trim();
+    const course = document.getElementById('new-teacher-course')?.value.trim();
+    const room = document.getElementById('new-teacher-room')?.value.trim();
+    const email = document.getElementById('new-teacher-email')?.value.trim();
+    if (!name) return;
+
+    try {
+      const res = await fetch('/api/teachers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentId, name, course, room, email })
+      });
+      if (!res.ok) throw new Error('Failed to add teacher');
+      document.getElementById('form-add-teacher')?.reset();
+      await this.loadAllData();
+      this.showToast(`Added ${name} to Teacher Directory!`, 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not add teacher', 'warn');
+    }
+  }
+
+  async handleDeleteTeacher(teacherId) {
+    if (!confirm('Remove this teacher from the directory?')) return;
+    try {
+      const res = await fetch(`/api/teachers/${teacherId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete teacher');
+      await this.loadAllData();
+      this.showToast('Teacher removed', 'info');
+    } catch (err) {
+      console.error(err);
+      this.showToast('Could not remove teacher', 'warn');
     }
   }
 
@@ -853,6 +1597,7 @@ class SchoolHubApp {
     if (item.isMissing || item.type === 'missing_work') typeLabel = '🚨 Missing Work';
 
     const missingBadgeHtml = (item.isMissing || item.type === 'missing_work') ? `<span class="badge-missing">⚠️ Missing Work</span>` : '';
+    const schoolBadgeHtml = item.schoolShortName ? `<span class="school-badge-pill school-${this.escapeHtml(item.schoolId || 'ugdsb')}" title="${this.escapeHtml(item.schoolName || item.schoolShortName)}">${item.schoolId === 'wss' ? '⚡' : (item.schoolId === 'edhs' ? '🛡️' : '🏫')} ${this.escapeHtml(item.schoolShortName)}</span>` : '';
     const roomHtml = item.room ? `<span class="task-room-badge" style="font-size: 0.72rem; color: var(--accent-cyan); background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.25);">📍 ${this.escapeHtml(item.room)}</span>` : '';
     const frenchBadgeHtml = item.isFrenchImmersion ? `<span class="type-badge french" title="French Immersion deliverable">🇫🇷 French Immersion</span>` : '';
     const frenchBannerHtml = (!compact && item.isFrenchImmersion && item.frenchParentNote) ? `
@@ -869,6 +1614,7 @@ class SchoolHubApp {
         <div class="task-content">
           <div class="task-meta-row">
             <span class="child-badge ${childBadgeClass}">${this.escapeHtml(item.childName)}</span>
+            ${schoolBadgeHtml}
             <span class="course-badge">${this.escapeHtml(item.course)}</span>
             <span class="type-badge ${item.type}">${typeLabel}</span>
             ${missingBadgeHtml}
@@ -884,7 +1630,7 @@ class SchoolHubApp {
           ` : ''}
           ${frenchBannerHtml}
           <div class="task-footer">
-            <span class="task-teacher">👤 ${this.escapeHtml(item.teacher || 'EDHS Faculty')}</span>
+            <span class="task-teacher">👤 ${this.escapeHtml(item.teacher || (item.schoolShortName ? `${item.schoolShortName} Faculty` : 'UGDSB Faculty'))}</span>
             <div class="task-actions">
               <span class="task-deadline ${urgencyClass}">
                 ${isCompleted ? '✓ Completed' : `⏰ ${this.escapeHtml(item.dueText)}`}
@@ -1070,13 +1816,18 @@ class SchoolHubApp {
   async handleAddTask(e) {
     e.preventDefault();
     const childId = document.getElementById('task-child').value;
+    const schoolId = document.getElementById('task-school')?.value || (childId === 'simon' ? 'wss' : (childId === 'josie' ? 'edhs' : 'ugdsb'));
     const type = document.getElementById('task-type').value;
     const title = document.getElementById('task-title').value;
     const course = document.getElementById('task-course').value;
     const dueDate = document.getElementById('task-due-date').value;
     const description = document.getElementById('task-desc').value;
 
-    const childName = childId === 'simon' ? 'Simon' : (childId === 'josie' ? 'Josie' : 'Family / Both');
+    const schoolObj = this.schools.find(s => s.id === schoolId);
+    const schoolName = schoolObj?.name || 'Upper Grand District School Board';
+    const schoolShortName = schoolObj?.shortName || 'UGDSB';
+
+    const childName = childId === 'simon' ? 'Simon CairnsHall' : (childId === 'josie' ? 'Josie CairnsHall' : 'Family / Both');
     const childGrade = childId === 'simon' ? 'Grade 9' : (childId === 'josie' ? 'Grade 11' : 'High School');
     const actionRequired = type === 'action_required';
 
@@ -1089,12 +1840,13 @@ class SchoolHubApp {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          childId, childName, childGrade, type, title, course,
+          childId, childName, childGrade, schoolId, schoolName, schoolShortName,
+          type, title, course,
           dueDate: d.toISOString(), dueText, description, actionRequired,
           teacher: 'Parent Added', urgency: 'upcoming', status: 'pending'
         })
       });
-      const newItem = await res.json();
+      await res.json();
 
       document.getElementById('modal-add-task').classList.remove('open');
       document.getElementById('form-add-task').reset();
@@ -1246,26 +1998,45 @@ Announcement: Remember to bring your copies of The Great Gatsby tomorrow.`;
     const tplSummarySimon = document.getElementById('tpl-summary-simon');
     if (tplSummarySimon) {
       tplSummarySimon.addEventListener('click', () => {
-        document.getElementById('ingest-sender').value = 'Google Classroom <classroom-noreply@google.com>';
-        document.getElementById('ingest-subject').value = 'Weekly summary for Simon CairnHall';
+        document.getElementById('ingest-sender').value = 'Google Classroom <no-reply@classroom.google.com>';
+        document.getElementById('ingest-subject').value = 'Weekly summary for Simon CairnsHall';
         document.getElementById('ingest-body').value = `Google Classroom
-Weekly summary for Simon CairnHall
-Sep 7 – Sep 14, 2026
+Weekly summary for Simon CairnsHall
+Nov 23 – Nov 30, 2026
 
-Missing work
-Biology 9: Mitosis Microscope Lab Questions
-Biology 9 - Due last Friday
+MTH1W_01_WSS_2627
+New assignments
+Linear Relations & Slope Quiz Review
+Complete review handout questions 1-15 in Room 214.
+Due Dec 4
+Posted on Nov 29 by Mr. Smith
 
-Due next week
-World History 9: Mesopotamian River Civilizations Map
-World History 9 - Due Wednesday, Sep 16
+SNC1W_02_WSS_2627
+New assignments
+Electricity & Parallel Circuits Lab Report
+Submit circuit diagram and observations on Google Classroom.
+Due Dec 3
+Posted on Nov 28 by Ms. Patel`;
+      });
+    }
 
-English 9: Personal Narrative Essay Outline
-English 9 - Due Friday, Sep 18
+    const tplWssUpdate = document.getElementById('tpl-wss-update');
+    if (tplWssUpdate) {
+      tplWssUpdate.addEventListener('click', () => {
+        document.getElementById('ingest-sender').value = 'Westside Secondary School <westside.ss@ugdsb.on.ca>';
+        document.getElementById('ingest-subject').value = 'Westside Secondary School - Weekly Thunder Family Bulletin';
+        document.getElementById('ingest-body').value = `Dear Westside Secondary School Families,
 
-Class activity
-Algebra 1
-Posted new material: Unit 2 Solving Linear Equations Practice`;
+Here are important updates from Westside Secondary School (300 Alder St, Orangeville):
+
+1. Parent-Teacher Interview Sign-Up:
+Please register for Grade 9 conference slots in the parent portal by this Friday.
+
+2. Upcoming Assessment Week Reminder:
+Remind students to check Google Classroom for quiz review sheets and missing work before next Thursday.
+
+Westside Secondary School Office
+(519) 938-9355 ext. 100`;
       });
     }
 
@@ -1774,13 +2545,14 @@ Please read the Electronic Devices Policy thoroughly.`;
 
     // Title and Header
     if (titleEl) titleEl.textContent = item.title;
-    if (subtitleEl) subtitleEl.textContent = `${item.childName} • ${item.course} • Teacher: ${item.teacher || 'EDHS Faculty'}`;
+    if (subtitleEl) subtitleEl.textContent = `${item.childName}${item.schoolShortName ? ` (${item.schoolShortName})` : ''} • ${item.course} • Teacher: ${item.teacher || (item.schoolShortName ? `${item.schoolShortName} Faculty` : 'UGDSB Faculty')}`;
     if (iconEl) iconEl.textContent = item.actionRequired ? '⚠️' : (item.isMissing ? '🚨' : '📋');
 
     // Badges Row
     if (badgesRow) {
       badgesRow.innerHTML = `
         <span class="child-badge ${childBadgeClass}">${this.escapeHtml(item.childName)}</span>
+        ${item.schoolShortName ? `<span class="school-badge-pill school-${this.escapeHtml(item.schoolId || 'ugdsb')}">${item.schoolId === 'wss' ? '⚡' : (item.schoolId === 'edhs' ? '🛡️' : '🏫')} ${this.escapeHtml(item.schoolName || item.schoolShortName)}</span>` : ''}
         <span class="course-badge">${this.escapeHtml(item.course)}</span>
         <span class="type-badge ${item.type}">${typeLabel}</span>
         ${item.room ? `<span class="task-room-badge" style="font-size: 0.72rem; color: var(--accent-cyan); background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.25);">📍 ${this.escapeHtml(item.room)}</span>` : ''}
@@ -1806,16 +2578,20 @@ Please read the Electronic Devices Policy thoroughly.`;
 
     // Teacher & Classroom Context
     if (teacherGrid) {
-      const teacherObj = this.teachers.find(t => 
+      const itemSchool = this.schools.find(s => s.id === item.schoolId);
+      const teacherObj = this.teachers.find(t =>
         (item.teacher && t.name.toLowerCase().includes(item.teacher.toLowerCase())) ||
-        (item.course && t.course.toLowerCase().includes(item.course.toLowerCase()))
+        (item.course && t.course.toLowerCase().includes(item.course.toLowerCase()) && (!t.schoolId || !item.schoolId || t.schoolId === item.schoolId))
       ) || {
-        name: item.teacher || 'EDHS Faculty',
+        name: item.teacher || (itemSchool ? `${itemSchool.shortName} Faculty` : 'UGDSB Faculty'),
         role: item.course,
-        room: item.room || 'Main Campus',
-        email: 'office@ugdsb.on.ca',
-        section: item.course,
-        protocol: 'Please notify the school attendance line (ext. 100) or email teacher directly.'
+        room: item.room || itemSchool?.name || 'Main Campus',
+        email: itemSchool?.officeEmail || 'office@ugdsb.on.ca',
+        section: item.courseSection || item.course,
+        schoolShortName: itemSchool?.shortName || item.schoolShortName || 'UGDSB',
+        protocol: itemSchool?.phone
+          ? `School Attendance Line (${itemSchool.shortName}): ${itemSchool.phone} ${itemSchool.attendanceExt || 'ext. 100'}.`
+          : 'Please notify the school attendance line (ext. 100) or email teacher directly.'
       };
 
       teacherGrid.innerHTML = `
@@ -1936,7 +2712,8 @@ Please read the Electronic Devices Policy thoroughly.`;
         t.course.toLowerCase().includes(preferredMatch.toLowerCase()) ||
         t.section.toLowerCase().includes(preferredMatch.toLowerCase())
       );
-      return `<option value="${t.id}" ${isSelected ? 'selected' : ''}>${this.escapeHtml(t.name)} — ${this.escapeHtml(t.course)} (${this.escapeHtml(t.room)})</option>`;
+      const schTag = t.schoolShortName ? `[${t.schoolShortName}] ` : '';
+      return `<option value="${t.id}" ${isSelected ? 'selected' : ''}>${this.escapeHtml(schTag + t.name)} — ${this.escapeHtml(t.course)} (${this.escapeHtml(t.room)})</option>`;
     }).join('');
   }
 
@@ -2129,15 +2906,22 @@ jasonwshall@gmail.com`;
       </div>
     `).join('') : '<div style="font-size: 0.78rem; color: #7f1d1d;">No major tests scheduled this week.</div>';
 
+    const simonSchool = this.schools.find(s => s.id === this.kids.find(k => k.id === 'simon')?.schoolId);
+    const josieSchool = this.schools.find(s => s.id === this.kids.find(k => k.id === 'josie')?.schoolId);
+    const simonSchShort = simonSchool?.shortName || 'WSS';
+    const simonSchName = simonSchool?.name || 'Westside Secondary School';
+    const josieSchShort = josieSchool?.shortName || 'EDHS';
+    const josieSchName = josieSchool?.name || 'Erin District High School';
+
     const htmlContent = `
       <div class="fridge-paper-header">
         <div class="fridge-header-left">
-          <h2>ERIN DISTRICT HIGH SCHOOL</h2>
-          <p>Weekly Family Academic Briefing • Sunday Night Refrigerator Sheet</p>
+          <h2>UGDSB FAMILY ACADEMIC BRIEFING</h2>
+          <p>${this.escapeHtml(simonSchName)} (${this.escapeHtml(simonSchShort)}) &amp; ${this.escapeHtml(josieSchName)} (${this.escapeHtml(josieSchShort)}) • Sunday Night Fridge Sheet</p>
         </div>
         <div class="fridge-header-right">
           <div><strong>Week of:</strong> ${dateFormatted}</div>
-          <div>Simon (Grade 9 FI) & Josie (Grade 11 FI)</div>
+          <div>Simon (Gr 9 • ${this.escapeHtml(simonSchShort)}) &amp; Josie (Gr 11 • ${this.escapeHtml(josieSchShort)})</div>
         </div>
       </div>
 
@@ -2146,27 +2930,27 @@ jasonwshall@gmail.com`;
       <div class="fridge-columns">
         <div class="fridge-col simon">
           <div class="fridge-col-header">
-            <div class="fridge-col-title">🎒 Simon (Grade 9)</div>
+            <div class="fridge-col-title">🎒 Simon (Grade 9 • ${this.escapeHtml(simonSchShort)})</div>
             <span class="legend-badge legend-simon" style="background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;">${simonPending.length} Deliverables</span>
           </div>
           <div class="fridge-tasks-list">
             ${simonTasksHtml}
           </div>
           <div style="margin-top: 0.75rem; padding: 0.5rem; background: #eff6ff; border-radius: 4px; font-size: 0.72rem; color: #1e40af;">
-            <strong>Simon's Reminders:</strong> Bring pencil, eraser & binder to Salle 254 (Mlle Sukhdeo). Shop safety compliance in Rm 112 (Mr. Filion).
+            <strong>${this.escapeHtml(simonSchName)}:</strong> ${this.escapeHtml(simonSchool?.hours || '8:50 AM – 2:50 PM')} • Attendance: ${this.escapeHtml(simonSchool?.phone || '(519) 938-9355')} ${this.escapeHtml(simonSchool?.attendanceExt || 'ext. 100')}.
           </div>
         </div>
 
         <div class="fridge-col josie">
           <div class="fridge-col-header">
-            <div class="fridge-col-title">🔬 Josie (Grade 11)</div>
+            <div class="fridge-col-title">🔬 Josie (Grade 11 • ${this.escapeHtml(josieSchShort)})</div>
             <span class="legend-badge legend-josie" style="background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe;">${josiePending.length} Deliverables</span>
           </div>
           <div class="fridge-tasks-list">
             ${josieTasksHtml}
           </div>
           <div style="margin-top: 0.75rem; padding: 0.5rem; background: #f5f3ff; border-radius: 4px; font-size: 0.72rem; color: #5b21b6;">
-            <strong>Josie's Reminders:</strong> BrightSpace Safety Passport code <code>SCH3U-b-2627Sem1-SSP</code>. Test absence requires direct email to Mrs. Valade.
+            <strong>${this.escapeHtml(josieSchName)}:</strong> BrightSpace Safety Passport <code>SCH3U-b-2627Sem1-SSP</code>. Attendance: ${this.escapeHtml(josieSchool?.phone || '(519) 833-9665')} ${this.escapeHtml(josieSchool?.attendanceExt || 'ext. 100')}.
           </div>
         </div>
       </div>

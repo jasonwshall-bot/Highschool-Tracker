@@ -2849,3 +2849,480 @@ label {
     overflow: visible !important;
   }
 }
+
+/* ==========================================================================
+   Multi-School Campus Grid, School Badges & Settings Management
+   ========================================================================== */
+.schools-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.card-school {
+  position: relative;
+  border-top: 3px solid var(--school-accent, #0ea5e9);
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.09) 0%, rgba(17, 24, 39, 0.82) 55%);
+}
+
+.card-school.card-school-edhs {
+  border-top-color: #7e22ce;
+  background: linear-gradient(180deg, rgba(126, 34, 206, 0.12) 0%, rgba(17, 24, 39, 0.82) 55%);
+}
+
+.card-school.card-school-wss {
+  border-top-color: #0ea5e9;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, rgba(17, 24, 39, 0.82) 55%);
+}
+
+.school-student-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+
+.school-student-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+
+.school-student-pill.simon {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+}
+
+.school-student-pill.josie {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.4);
+  color: #c4b5fd;
+}
+
+.school-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.school-badge-pill.school-edhs {
+  background: rgba(168, 85, 247, 0.16);
+  color: #d8b4fe;
+  border-color: rgba(168, 85, 247, 0.38);
+}
+
+.school-badge-pill.school-wss {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.42);
+}
+
+.school-badge-pill.school-ugdsb {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.student-school-picker {
+  display: flex;
+  align-items: center;
+}
+
+.form-input-sm {
+  padding: 0.32rem 0.6rem !important;
+  font-size: 0.78rem !important;
+  min-width: 195px;
+}
+
+.settings-schools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.settings-school-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.settings-school-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.settings-school-row-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.settings-school-row-meta {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.add-school-form {
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   STWDSTS Bus Monitor, Exam Countdown, Sync Inspector & Course/Teacher Editor
+   ========================================================================== */
+.ops-banners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.ops-card {
+  padding: 1.15rem 1.35rem;
+}
+
+.stwdsts-card {
+  border-top: 3px solid #10b981;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.09) 0%, rgba(17, 24, 39, 0.82) 60%);
+}
+
+.stwdsts-card.stwdsts-alert {
+  border-top-color: #ef4444;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.18) 0%, rgba(17, 24, 39, 0.88) 65%);
+}
+
+.exam-countdown-card {
+  border-top: 3px solid #f59e0b;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(17, 24, 39, 0.82) 60%);
+}
+
+.ops-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.ops-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ops-icon {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.ops-title {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.ops-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 0.12rem;
+}
+
+.stwdsts-divisions-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.stwdsts-div-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--div-color, #10b981);
+}
+
+.stwdsts-div-pill.cancelled {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.stwdsts-div-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stwdsts-div-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.stwdsts-status-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+}
+
+.stwdsts-status-tag.normal {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.stwdsts-status-tag.cancelled {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fca5a5;
+}
+
+.stwdsts-status-tag.check_portal {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.stwdsts-div-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.ops-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ops-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  transition: background 0.15s ease;
+}
+
+.ops-link-pill:hover {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+}
+
+.ops-checked-at {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.exam-countdown-body {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.countdown-big-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 118px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.countdown-days-num {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fbbf24;
+}
+
+.countdown-days-lbl {
+  font-size: 0.68rem;
+  color: #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.exam-upcoming-summary {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+.exam-mini-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.55rem;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.76rem;
+}
+
+.encryption-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.sync-inspector-box {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sync-inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.sync-inspector-header h4 {
+  font-size: 0.92rem;
+  color: #f8fafc;
+}
+
+.sync-inspector-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+}
+
+.sync-inspector-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.sync-stat-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.sync-inspector-log {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sync-log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.76rem;
+}
+
+.sync-log-row.skipped {
+  opacity: 0.7;
+  border-left: 3px solid #64748b;
+}
+
+.sync-log-row.matched {
+  border-left: 3px solid #10b981;
+}
+
+.inline-course-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  align-items: center;
+}
+
+.form-input-xs {
+  padding: 0.35rem 0.55rem !important;
+  font-size: 0.76rem !important;
+  flex: 1 1 130px;
+}
+
+.course-chip-remove {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  margin-left: 0.35rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.course-chip-remove:hover {
+  color: #fb7185;
+}
+
+.archived-sem-card {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  margin-bottom: 0.65rem;
+}

@@ -1,4 +1,5 @@
-// Sample data with realistic high school communications for Simon (Grade 9) and Josie (Grade 11)
+// Default schools, teachers, student profiles, and sample high school communications
+// Supports multiple UGDSB schools: Westside Secondary School (WSS - Simon) & Erin District High School (EDHS - Josie)
 
 function getRelativeDate(daysFromNow, hour = 17, minute = 0) {
   const d = new Date();
@@ -15,454 +16,422 @@ function formatDisplayDate(daysFromNow, timeStr = "11:59 PM") {
   const dayName = days[d.getDay()];
   const monthName = months[d.getMonth()];
   const dateNum = d.getDate();
-  
+
   if (daysFromNow === 0) return `Today at ${timeStr}`;
   if (daysFromNow === 1) return `Tomorrow at ${timeStr}`;
   if (daysFromNow < 7) return `${dayName}, ${monthName} ${dateNum} (${timeStr})`;
   return `${dayName}, ${monthName} ${dateNum}`;
 }
 
+export const defaultSchools = [
+  {
+    id: "wss",
+    name: "Westside Secondary School",
+    shortName: "WSS",
+    board: "Upper Grand District School Board",
+    mascot: "Home of the Thunder",
+    icon: "⚡",
+    color: "#0ea5e9",
+    hours: "8:50 AM – 2:50 PM",
+    address: "300 Alder St, Orangeville, ON L9W 4A2",
+    phone: "(519) 938-9355",
+    attendanceExt: "ext. 100",
+    officeEmail: "westside.ss@ugdsb.on.ca",
+    websiteUrl: "https://www.ugdsb.ca/o/wss",
+    instagramHandle: "",
+    instagramUrl: "",
+    emailPatterns: [
+      "westside secondary",
+      "westside ss",
+      "westside.ss@ugdsb.on.ca",
+      "westside",
+      "wss",
+      "300 alder",
+      "938-9355",
+      "westside thunder",
+      "thunderbirds"
+    ],
+    courseCodeMarkers: ["_WSS_", "WSS_", "-WSS", "WSS "],
+    bulletins: [
+      { tag: "⚡ Westside Thunder", text: "Simon transferred to Westside Secondary School in October 2026." },
+      { tag: "📞 Attendance Line", text: "Report absences at (519) 938-9355 ext. 100 or via the WSS Main Office." },
+      { tag: "📚 UGDSB Grade 9", text: "Monitors Google Classroom digests, UGDSB teacher emails & SchoolMessenger." }
+    ]
+  },
+  {
+    id: "edhs",
+    name: "Erin District High School",
+    shortName: "EDHS",
+    board: "Upper Grand District School Board",
+    mascot: "Home of the Raiders",
+    icon: "🛡️",
+    color: "#7e22ce",
+    hours: "8:45 AM – 3:15 PM",
+    address: "14 Boland Dr, Erin, ON",
+    phone: "(519) 833-9665",
+    attendanceExt: "ext. 100",
+    officeEmail: "erindhs@ugdsb.on.ca",
+    websiteUrl: "https://www.ugdsb.ca/page/erin-district-high-school",
+    instagramHandle: "@edhs.studentcouncil",
+    instagramUrl: "https://www.instagram.com/edhs.studentcouncil/",
+    emailPatterns: [
+      "erin district high school",
+      "erin district",
+      "erindhs",
+      "edhs",
+      "14 boland",
+      "833-9665",
+      "raiders"
+    ],
+    courseCodeMarkers: ["_EDHS_", "EDHS_", "-EDHS", "EDHS "],
+    bulletins: [
+      { tag: "🏃 Cross-Country Team", text: "Practices daily after school with Mrs. Beukeboom & Mrs. Valade." },
+      { tag: "🌈 Alliance of Colour (AOC)", text: "Meets Thursdays at lunch in Room 108 with Ms. Ovington." },
+      { tag: "🌿 Fragrance-Free School", text: "EDHS is a scent-safe environment. Please avoid wearing scented products." }
+    ]
+  }
+];
+
+export const defaultTeachers = [
+  {
+    id: "wss-office",
+    name: "Westside Secondary School Office",
+    role: "Main Office & Student Attendance (WSS)",
+    course: "General / Attendance & Guidance",
+    section: "WSS_2627",
+    room: "Main Office (300 Alder St)",
+    email: "westside.ss@ugdsb.on.ca",
+    studentId: "simon",
+    schoolId: "wss",
+    schoolShortName: "WSS",
+    protocol: "Attendance Line: (519) 938-9355 ext. 100. New Westside teachers discovered from Gmail will automatically appear here."
+  },
+  {
+    id: "valade",
+    name: "Mrs. Lily Valade",
+    role: "Functions Teacher & Cross-Country Coach",
+    course: "Grade 11 Functions (MCR3U)",
+    section: "MCR3U_A_EDHS_2627",
+    room: "Room 106",
+    email: "lily.valade@ugdsb.on.ca",
+    studentId: "josie",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
+    protocol: "Strict test excuse policy: Parents must email Mrs. Valade directly to excuse student if unexpectedly absent on test day."
+  },
+  {
+    id: "millen",
+    name: "Ms. Megan Millen",
+    role: "Science / Chemistry Teacher",
+    course: "Grade 11 Chemistry (SCH3U)",
+    section: "SCH3U_B_EDHS_2627",
+    room: "Room 223 (Chemistry Lab)",
+    email: "megan.millen@ugdsb.on.ca",
+    studentId: "josie",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
+    protocol: "Mandatory Safety Passport: Complete on BrightSpace (code SCH3U-b-2627Sem1-SSP) and return signed safety sheet before lab work."
+  },
+  {
+    id: "ovington",
+    name: "Ms. Laura Ovington",
+    role: "French Immersion Teacher & AOC Lead",
+    course: "Grade 11 French Immersion (FIF3U)",
+    section: "FIF3U_A_EDHS_2627",
+    room: "Room 108",
+    email: "laura.ovington@ugdsb.on.ca",
+    studentId: "josie",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
+    protocol: "Alliance of Colour (AOC) meetings Thursdays at lunch in Room 108."
+  },
+  {
+    id: "edhs-office",
+    name: "Erin District High School Office",
+    role: "Main Office & Student Attendance (EDHS)",
+    course: "General / Attendance & Guidance",
+    section: "EDHS_2627",
+    room: "Main Office (14 Boland Dr)",
+    email: "erindhs@ugdsb.on.ca",
+    studentId: "josie",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
+    protocol: "Attendance Line: (519) 833-9665 ext. 100."
+  }
+];
+
 export const initialKids = [
   {
     id: "simon",
-    name: "Simon",
+    name: "Simon CairnsHall",
+    shortName: "Simon",
     grade: "Grade 9 (Freshman)",
-    avatar: "🎓",
-    color: "#3b82f6", // Electric Blue
-    courses: [
-      { name: "English 9", teacher: "Mr. Crawford", email: "jcrawford@oakridgehs.edu" },
-      { name: "Biology", teacher: "Dr. Patel", email: "spatel@oakridgehs.edu" },
-      { name: "Algebra 1", teacher: "Ms. Ramirez", email: "mramirez@oakridgehs.edu" },
-      { name: "World History", teacher: "Mrs. Vance", email: "rvance@oakridgehs.edu" },
-      { name: "Spanish 1", teacher: "Sr. Castillo", email: "rcastillo@oakridgehs.edu" },
-      { name: "PE & Health", teacher: "Coach Taylor", email: "mtaylor@oakridgehs.edu" }
+    avatar: "🎒",
+    color: "#3b82f6",
+    schoolId: "wss",
+    schoolName: "Westside Secondary School",
+    schoolShortName: "WSS",
+    previousSchools: [
+      { schoolId: "edhs", name: "Erin District High School", until: "2026-10-01" }
     ],
-    keywords: ["Simon", "Freshman", "9th Grade", "Biology", "English 9", "Algebra 1", "World History", "Spanish 1"]
+    courses: [
+      { name: "Grade 9 Mathematics (MTH1W)", teacher: "WSS Math Dept", email: "westside.ss@ugdsb.on.ca", schoolId: "wss" },
+      { name: "Grade 9 Science (SNC1W)", teacher: "WSS Science Dept", email: "westside.ss@ugdsb.on.ca", schoolId: "wss" },
+      { name: "Grade 9 English (ENL1W)", teacher: "WSS English Dept", email: "westside.ss@ugdsb.on.ca", schoolId: "wss" },
+      { name: "Grade 9 Canadian Geography (CGC1W)", teacher: "WSS Geography Dept", email: "westside.ss@ugdsb.on.ca", schoolId: "wss" }
+    ],
+    keywords: [
+      "Simon", "Simon CairnsHall", "Simon Cairns-Hall", "Simon CairnHall", "Simon Hall",
+      "Westside", "WSS", "Grade 9", "MTH1W", "SNC1W", "ENL1W", "CGC1W", "TAS1O", "TGJ1O", "PPL1O"
+    ]
   },
   {
     id: "josie",
-    name: "Josie",
+    name: "Josie CairnsHall",
+    shortName: "Josie",
     grade: "Grade 11 (Junior)",
     avatar: "🔬",
-    color: "#8b5cf6", // Purple / Violet
+    color: "#8b5cf6",
+    schoolId: "edhs",
+    schoolName: "Erin District High School",
+    schoolShortName: "EDHS",
+    previousSchools: [],
     courses: [
-      { name: "AP Chemistry", teacher: "Ms. Henderson", email: "ehenderson@oakridgehs.edu" },
-      { name: "AP US History", teacher: "Mr. Miller", email: "dmiller@oakridgehs.edu" },
-      { name: "Pre-Calculus", teacher: "Mrs. Zhang", email: "lzhang@oakridgehs.edu" },
-      { name: "AP English Language", teacher: "Dr. Bennett", email: "abennett@oakridgehs.edu" },
-      { name: "Spanish 3 Honors", teacher: "Sra. Ortiz", email: "mortiz@oakridgehs.edu" },
-      { name: "Intro to Computer Science", teacher: "Mr. Lin", email: "klin@oakridgehs.edu" }
+      { name: "Grade 11 Functions (MCR3U)", teacher: "Mrs. Lily Valade", email: "lily.valade@ugdsb.on.ca", schoolId: "edhs" },
+      { name: "Grade 11 Chemistry (SCH3U)", teacher: "Ms. Megan Millen", email: "megan.millen@ugdsb.on.ca", schoolId: "edhs" },
+      { name: "Grade 11 French Immersion (FIF3U)", teacher: "Ms. Laura Ovington", email: "laura.ovington@ugdsb.on.ca", schoolId: "edhs" }
     ],
-    keywords: ["Josie", "Junior", "11th Grade", "AP Chem", "AP Chemistry", "APUSH", "AP US History", "Pre-Calculus", "AP Lang", "Spanish 3"]
+    keywords: [
+      "Josie", "Josie CairnsHall", "Josie Cairns-Hall", "Josie CairnHall", "Josie Hall",
+      "Erin District", "EDHS", "Grade 11", "MCR3U", "SCH3U", "FIF3U", "Valade", "Millen", "Ovington"
+    ]
   }
 ];
 
 export const sampleEmails = [
   {
     id: "em-001",
-    sender: "Ms. Henderson <ehenderson@oakridgehs.edu>",
-    subject: "AP Chemistry: Week 4 Syllabus, Titration Lab & Unit 3 Exam Notice",
-    date: new Date(Date.now() - 3600000 * 6).toISOString(),
-    recipient: "parents-apchem@oakridgehs.edu",
-    body: `Hello AP Chem Families and Students,
+    sender: "Google Classroom <no-reply@classroom.google.com>",
+    subject: "Weekly summary for Simon CairnsHall",
+    date: new Date(Date.now() - 3600000 * 5).toISOString(),
+    recipient: "parents@gmail.com",
+    schoolId: "wss",
+    schoolShortName: "WSS",
+    body: `Google Classroom
+Weekly summary for Simon CairnsHall
+Westside Secondary School (WSS)
 
-Hope you all had a restful weekend! Here are the core academic milestones for Josie and our AP Chemistry period this coming week:
+MTH1W_01_WSS_2627
+New assignments
+Linear Relations & Slope Practice Worksheet
+Complete questions 1-14 from the Unit 3 handout and submit in class.
+Due Friday
+Posted on Nov 27 by WSS Math Teacher
 
-1. Acid/Base Titration Lab Report:
-Students must submit their formal lab calculations, error analysis, and graph through Canvas by Thursday at 11:59 PM. Late reports will receive a 10% penalty per day.
-
-2. Problem Set #4 (Equilibrium Constants):
-Complete problems 14-38 on page 182. Due Friday in class.
-
-3. Unit 3 Exam Alert:
-Mark your calendars: Our comprehensive Unit 3 Exam covering Thermodynamics and Kinetics is scheduled for next Tuesday. Review sessions will be held after school on Monday.
-
-Please ensure students bring their scientific calculators every day this week.
-
-Warm regards,
-Ms. Emily Henderson
-Science Dept Chair, Oakridge High School`
+SNC1W_02_WSS_2627
+New assignments
+Electricity & Circuits Lab Reflection
+Submit lab observations and circuit diagram on Google Classroom.
+Due Thursday
+Posted on Nov 26 by WSS Science Teacher`
   },
   {
     id: "em-002",
-    sender: "Dr. Sanjay Patel <spatel@oakridgehs.edu>",
-    subject: "Biology 9: Cellular Respiration Lab & Quiz Announcement",
+    sender: "Westside Secondary School <westside.ss@ugdsb.on.ca>",
+    subject: "Westside Secondary School Weekly Family Update - Thunder News",
     date: new Date(Date.now() - 3600000 * 14).toISOString(),
-    recipient: "freshman-bio@oakridgehs.edu",
-    body: `Dear 9th Grade Biology Parents and Students,
+    recipient: "parents@gmail.com",
+    schoolId: "wss",
+    schoolShortName: "WSS",
+    body: `Dear Westside Secondary School Families,
 
-Welcome to Week 4! We are exploring cellular respiration and photosynthesis.
+Here are the updates for our WSS Thunder community this week:
 
-Key deliverables for Simon and classmates this week:
-- Cellular Respiration Activity Sheet: Due this Wednesday at the start of class.
-- Chapter 6 Vocabulary & Diagram Quiz: Scheduled for this Friday. Quizlet link has been shared on Google Classroom.
-- Safety Reminder: We have a hands-on yeast lab on Thursday. Students must wear closed-toe shoes and tie long hair back to participate.
+1. Grade 9 Parent-Teacher Check-In & Progress Reports:
+Please review mid-term updates and sign up for conference slots through the UGDSB parent portal by this Friday.
 
-Feel free to reach out if Simon needs extra help during Tuesday tutorial period!
+2. Early Dismissal / PA Day Reminder:
+Remember to check the UGDSB calendar for upcoming schedule adjustments.
 
-Best,
-Dr. Patel`
+Warm regards,
+Westside Secondary School Administration
+300 Alder St, Orangeville, ON • (519) 938-9355`
   },
   {
     id: "em-003",
-    sender: "Oakridge Administration <principal@oakridgehs.edu>",
-    subject: "Principal's Weekly Bulletin: Early Dismissal, Conferences & Homecoming Info",
-    date: new Date(Date.now() - 3600000 * 26).toISOString(),
-    recipient: "all-families@oakridgehs.edu",
-    body: `Dear Oakridge High School Community,
+    sender: "Ms. Megan Millen <megan.millen@ugdsb.on.ca>",
+    subject: "SCH3U Chemistry (EDHS): Stoichiometry Lab & Unit Test Notice",
+    date: new Date(Date.now() - 3600000 * 18).toISOString(),
+    recipient: "parents@gmail.com",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
+    body: `Hello SCH3U Chemistry Families at Erin District High School,
 
-Here is your weekly school-wide bulletin for the week ahead:
+Here are the upcoming milestones for Josie and our Grade 11 Chemistry class (Room 223):
 
-1. Early Dismissal (Minimum Day):
-This Wednesday is a staff professional development day. All students (both 9th and 11th graders) will be dismissed at 1:15 PM. Buses will run on the early schedule.
+1. Stoichiometry Lab Report:
+Submit lab calculations and percent yield analysis via BrightSpace by Thursday at 11:59 PM.
 
-2. Fall Parent-Teacher Conferences:
-Registration is now open in the Parent Portal. Please sign up for 10-minute conference slots with your student's teachers before Friday, Sept 25.
+2. Unit Test Alert:
+Our comprehensive Quantities in Chemical Reactions Test is scheduled for next Tuesday.
 
-3. Homecoming Dance Tickets:
-Tickets go on sale online starting Monday. Guest passes must be signed and turned in to the dean's office by next Thursday.
-
-Thank you for your ongoing partnership!
-Dr. Marcus Ward
-Principal, Oakridge High School`
+Warm regards,
+Ms. Megan Millen
+Erin District High School (EDHS)`
   },
   {
     id: "em-004",
-    sender: "Mrs. Rachel Vance <rvance@oakridgehs.edu>",
-    subject: "World History 9: Ancient Civilizations Research Project & Timeline",
-    date: new Date(Date.now() - 3600000 * 32).toISOString(),
-    recipient: "simon-parents@gmail.com",
-    body: `Hi Simon's Parents,
-
-I wanted to share details regarding our major term project for 9th Grade World History:
-
-- Ancient Civilizations Research Project:
-Students have chosen their civilization (Egypt, Mesopotamia, or Indus Valley). The thesis statement and 3 primary sources are due this Friday. The final visual presentation poster board will be due next Wednesday.
-
-- Homework tonight:
-Read pages 94-102 and answer discussion questions 1-5. Due tomorrow Tuesday.
-
-Simon is participating very nicely in our group debates!
-
-Sincerely,
-Mrs. Rachel Vance`
-  },
-  {
-    id: "em-005",
-    sender: "Mr. David Miller <dmiller@oakridgehs.edu>",
-    subject: "AP US History: Chapter 8 DBQ Essay Outline Due Friday",
-    date: new Date(Date.now() - 3600000 * 48).toISOString(),
-    recipient: "apush-period3@oakridgehs.edu",
-    body: `APUSH Students and Parents,
-
-Quick update for Josie and our period 3 students:
-
-- Document-Based Question (DBQ) Essay:
-The annotated document outline for the Revolutionary Era DBQ is due this Friday by 11:59 PM on Canvas. Please refer to the AP historical rubric for thesis and sourcing criteria.
-
-- Daily Reading:
-Finish Chapter 8 sections 1-3 by Wednesday. Expect a quick 5-question reading check at the bell.
-
-Mr. Miller`
-  },
-  {
-    id: "em-006",
-    sender: "Oakridge Guidance Dept <guidance@oakridgehs.edu>",
-    subject: "ACTION REQUIRED: Junior Year PSAT/NMSQT Exam Registration & 9th Grade Field Trip Slips",
-    date: new Date(Date.now() - 3600000 * 55).toISOString(),
+    sender: "Mrs. Lily Valade <lily.valade@ugdsb.on.ca>",
+    subject: "EDHS MCR3U Functions: Electronic Device Policy & Quadratic Review",
+    date: new Date(Date.now() - 3600000 * 24).toISOString(),
     recipient: "parents@gmail.com",
-    body: `Dear High School Parents,
-
-Please note two critical time-sensitive administrative actions for your students:
-
-1. For 11th Grade (Junior) Parents - Josie:
-The PSAT/NMSQT exam will take place in October. To secure a test seat and college board booklet, parent registration and $25 exam fee must be submitted through the parent portal by next Monday.
-
-2. For 9th Grade (Freshman) Parents - Simon:
-The annual Freshman Science Center Field Trip permission slip and $15 transport waiver must be signed by a parent/guardian and returned to the homeroom teacher by this Friday.
-
-Please let us know if you need financial assistance forms.
-
-Oakridge Guidance Office`
-  },
-  {
-    id: "em-007",
-    sender: "Mrs. Linda Zhang <lzhang@oakridgehs.edu>",
-    subject: "Pre-Calculus: Weekly Problem Set #5 & Quiz Preparation",
-    date: new Date(Date.now() - 3600000 * 70).toISOString(),
-    recipient: "precalc-fam@oakridgehs.edu",
-    body: `Pre-Calculus Families,
-
-Homework update for Josie:
-- Trigonometric Identities Practice Set (Textbook p. 210, questions 1-27 odd): Due Wednesday in class.
-- Trig Identities Partner Quiz will take place this Thursday. Students may bring one 3x5 index card of formulas.
-
-Have a great week!
-Mrs. Zhang`
-  },
-  {
-    id: "em-008",
-    sender: "Mrs. Valade <mvalade@oakridgehs.edu>",
-    subject: "Oakridge High: Electronic Device Policy & Classroom Guidelines",
-    date: new Date(Date.now() - 3600000 * 4).toISOString(),
-    recipient: "parents-all@oakridgehs.edu",
+    schoolId: "edhs",
+    schoolShortName: "EDHS",
     body: `Electronic Device Policy
-There is a strict no phone policy during instructional time as well as when you are leaving the classroom for a washroom break. This is school policy.
+There is a strict no phone policy during instructional time as well as when you are leaving the classroom for a washroom break. This is Erin District High School policy.
 
-Cellphones are brought to class at student's own risk of lost/stolen/damage. Mrs. Valade assumes no responsibility over your personal electronic devices. 
-
-Please read the Electronic Devices Policy thoroughly.`
+Please also remind Josie to complete the Quadratic Functions Review set in Room 106 before Wednesday.`
   }
 ];
 
-// Generates initial parsed items from sample emails with realistic dynamic dates
 export function generateInitialItems() {
   return [
     {
       id: "item-001",
-      childId: "josie",
-      childName: "Josie",
-      childGrade: "Grade 11",
-      title: "Acid/Base Titration Lab Report",
-      course: "AP Chemistry",
-      teacher: "Ms. Henderson",
-      type: "project",
-      dueDate: getRelativeDate(3, 23, 59),
-      dueText: formatDisplayDate(3, "11:59 PM"),
-      description: "Submit formal lab calculations, error analysis, and graph through Canvas. 10% penalty per day late.",
+      childId: "simon",
+      childName: "Simon CairnsHall",
+      childGrade: "Grade 9",
+      schoolId: "wss",
+      schoolName: "Westside Secondary School",
+      schoolShortName: "WSS",
+      title: "Linear Relations & Slope Practice Worksheet",
+      course: "Grade 9 Mathematics (MTH1W)",
+      teacher: "WSS Math Teacher",
+      room: "WSS",
+      type: "homework",
+      dueDate: getRelativeDate(3, 15, 0),
+      dueText: formatDisplayDate(3, "3:00 PM"),
+      description: "Complete questions 1-14 from the Unit 3 handout and submit in class at Westside Secondary School.",
       urgency: "urgent",
       status: "pending",
       completedAt: null,
       sourceEmailId: "em-001",
-      sourceEmailSubject: "AP Chemistry: Week 4 Syllabus, Titration Lab & Unit 3 Exam Notice",
+      sourceEmailSubject: "Weekly summary for Simon CairnsHall",
       actionRequired: false
     },
     {
       id: "item-002",
-      childId: "josie",
-      childName: "Josie",
-      childGrade: "Grade 11",
-      title: "AP Chem Unit 3 Exam (Thermodynamics & Kinetics)",
-      course: "AP Chemistry",
-      teacher: "Ms. Henderson",
-      type: "test_quiz",
-      dueDate: getRelativeDate(8, 9, 0),
-      dueText: formatDisplayDate(8, "9:00 AM"),
-      description: "Comprehensive exam covering Thermodynamics and Kinetics. Review session after school on Monday.",
-      urgency: "upcoming",
+      childId: "simon",
+      childName: "Simon CairnsHall",
+      childGrade: "Grade 9",
+      schoolId: "wss",
+      schoolName: "Westside Secondary School",
+      schoolShortName: "WSS",
+      title: "Electricity & Circuits Lab Reflection",
+      course: "Grade 9 Science (SNC1W)",
+      teacher: "WSS Science Teacher",
+      room: "WSS Science Lab",
+      type: "project",
+      dueDate: getRelativeDate(2, 23, 59),
+      dueText: formatDisplayDate(2, "11:59 PM"),
+      description: "Submit lab observations and circuit diagram on Google Classroom.",
+      urgency: "urgent",
       status: "pending",
       completedAt: null,
       sourceEmailId: "em-001",
-      sourceEmailSubject: "AP Chemistry: Week 4 Syllabus, Titration Lab & Unit 3 Exam Notice",
+      sourceEmailSubject: "Weekly summary for Simon CairnsHall",
       actionRequired: false
     },
     {
       id: "item-003",
       childId: "simon",
-      childName: "Simon",
-      childGrade: "Grade 9",
-      title: "Cellular Respiration Activity Sheet",
-      course: "Biology",
-      teacher: "Dr. Patel",
-      type: "homework",
-      dueDate: getRelativeDate(2, 8, 30),
-      dueText: formatDisplayDate(2, "8:30 AM"),
-      description: "Exploration of cellular respiration and photosynthesis. Due at the start of class.",
+      childName: "Simon CairnsHall",
+      childGrade: "Parents Action",
+      schoolId: "wss",
+      schoolName: "Westside Secondary School",
+      schoolShortName: "WSS",
+      title: "WSS Grade 9 Progress Reports & Conference Sign-Up",
+      course: "School Announcement",
+      teacher: "Westside Secondary School",
+      room: "300 Alder St",
+      type: "action_required",
+      dueDate: getRelativeDate(4, 17, 0),
+      dueText: formatDisplayDate(4, "5:00 PM"),
+      description: "Review mid-term updates and sign up for parent-teacher conference slots through the UGDSB parent portal.",
       urgency: "urgent",
       status: "pending",
       completedAt: null,
       sourceEmailId: "em-002",
-      sourceEmailSubject: "Biology 9: Cellular Respiration Lab & Quiz Announcement",
-      actionRequired: false
+      sourceEmailSubject: "Westside Secondary School Weekly Family Update - Thunder News",
+      actionRequired: true
     },
     {
       id: "item-004",
-      childId: "simon",
-      childName: "Simon",
-      childGrade: "Grade 9",
-      title: "Chapter 6 Vocab & Diagram Quiz",
-      course: "Biology",
-      teacher: "Dr. Patel",
-      type: "test_quiz",
-      dueDate: getRelativeDate(4, 10, 15),
-      dueText: formatDisplayDate(4, "10:15 AM"),
-      description: "Study Quizlet cards posted on Google Classroom. Closed-toe shoes also required for Thursday yeast lab.",
-      urgency: "upcoming",
+      childId: "josie",
+      childName: "Josie CairnsHall",
+      childGrade: "Grade 11",
+      schoolId: "edhs",
+      schoolName: "Erin District High School",
+      schoolShortName: "EDHS",
+      title: "Stoichiometry Lab Report",
+      course: "Grade 11 Chemistry (SCH3U)",
+      teacher: "Ms. Megan Millen",
+      room: "Room 223 (Chemistry Lab)",
+      type: "project",
+      dueDate: getRelativeDate(3, 23, 59),
+      dueText: formatDisplayDate(3, "11:59 PM"),
+      description: "Submit lab calculations and percent yield analysis via BrightSpace.",
+      urgency: "urgent",
       status: "pending",
       completedAt: null,
-      sourceEmailId: "em-002",
-      sourceEmailSubject: "Biology 9: Cellular Respiration Lab & Quiz Announcement",
+      sourceEmailId: "em-003",
+      sourceEmailSubject: "SCH3U Chemistry (EDHS): Stoichiometry Lab & Unit Test Notice",
       actionRequired: false
     },
     {
       id: "item-005",
-      childId: "both",
-      childName: "Family / Both",
-      childGrade: "High School Wide",
-      title: "Early Dismissal (Staff Development - 1:15 PM)",
-      course: "School Announcement",
-      teacher: "Principal Ward",
-      type: "announcement",
-      dueDate: getRelativeDate(2, 13, 15),
-      dueText: formatDisplayDate(2, "1:15 PM"),
-      description: "Minimum day for professional development. All 9th & 11th grade students dismissed at 1:15 PM. Buses on early schedule.",
-      urgency: "urgent",
+      childId: "josie",
+      childName: "Josie CairnsHall",
+      childGrade: "Grade 11",
+      schoolId: "edhs",
+      schoolName: "Erin District High School",
+      schoolShortName: "EDHS",
+      title: "Quantities in Chemical Reactions Unit Test",
+      course: "Grade 11 Chemistry (SCH3U)",
+      teacher: "Ms. Megan Millen",
+      room: "Room 223 (Chemistry Lab)",
+      type: "test_quiz",
+      dueDate: getRelativeDate(7, 9, 0),
+      dueText: formatDisplayDate(7, "9:00 AM"),
+      description: "Comprehensive Grade 11 Chemistry unit test at EDHS.",
+      urgency: "upcoming",
       status: "pending",
       completedAt: null,
       sourceEmailId: "em-003",
-      sourceEmailSubject: "Principal's Weekly Bulletin: Early Dismissal, Conferences & Homecoming Info",
+      sourceEmailSubject: "SCH3U Chemistry (EDHS): Stoichiometry Lab & Unit Test Notice",
       actionRequired: false
     },
     {
       id: "item-006",
-      childId: "both",
-      childName: "Family / Both",
-      childGrade: "Parents Action",
-      title: "Sign up for Fall Parent-Teacher Conferences",
-      course: "Administration",
-      teacher: "Principal Ward",
-      type: "action_required",
-      dueDate: getRelativeDate(11, 23, 59),
-      dueText: formatDisplayDate(11, "11:59 PM"),
-      description: "Sign up for 10-minute conference slots with Simon and Josie's teachers in the Parent Portal.",
-      urgency: "upcoming",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-003",
-      sourceEmailSubject: "Principal's Weekly Bulletin: Early Dismissal, Conferences & Homecoming Info",
-      actionRequired: true
-    },
-    {
-      id: "item-007",
-      childId: "simon",
-      childName: "Simon",
-      childGrade: "Grade 9",
-      title: "Ancient Civilizations Thesis & 3 Sources",
-      course: "World History",
-      teacher: "Mrs. Vance",
-      type: "project",
-      dueDate: getRelativeDate(4, 15, 0),
-      dueText: formatDisplayDate(4, "3:00 PM"),
-      description: "Submit thesis statement and 3 primary sources for chosen civilization. Final visual poster board due next Wednesday.",
-      urgency: "upcoming",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-004",
-      sourceEmailSubject: "World History 9: Ancient Civilizations Research Project & Timeline",
-      actionRequired: false
-    },
-    {
-      id: "item-008",
-      childId: "simon",
-      childName: "Simon",
-      childGrade: "Grade 9",
-      title: "Read pp. 94-102 & Questions 1-5",
-      course: "World History",
-      teacher: "Mrs. Vance",
-      type: "homework",
-      dueDate: getRelativeDate(1, 8, 30),
-      dueText: formatDisplayDate(1, "8:30 AM"),
-      description: "Textbook reading on ancient river valley civilizations and answer discussion questions 1-5.",
-      urgency: "urgent",
-      status: "completed",
-      completedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-      sourceEmailId: "em-004",
-      sourceEmailSubject: "World History 9: Ancient Civilizations Research Project & Timeline",
-      actionRequired: false
-    },
-    {
-      id: "item-009",
       childId: "josie",
-      childName: "Josie",
-      childGrade: "Grade 11",
-      title: "Chapter 8 DBQ Essay Annotated Outline",
-      course: "AP US History",
-      teacher: "Mr. Miller",
-      type: "project",
-      dueDate: getRelativeDate(4, 23, 59),
-      dueText: formatDisplayDate(4, "11:59 PM"),
-      description: "Annotated document outline for Revolutionary Era DBQ on Canvas adhering to AP scoring rubric.",
-      urgency: "upcoming",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-005",
-      sourceEmailSubject: "AP US History: Chapter 8 DBQ Essay Outline Due Friday",
-      actionRequired: false
-    },
-    {
-      id: "item-010",
-      childId: "josie",
-      childName: "Josie",
-      childGrade: "Parents Action",
-      title: "Register & Pay $25 Fee for PSAT/NMSQT Exam",
-      course: "Guidance",
-      teacher: "Oakridge Guidance",
-      type: "action_required",
-      dueDate: getRelativeDate(7, 17, 0),
-      dueText: formatDisplayDate(7, "5:00 PM"),
-      description: "Parent portal registration and payment for 11th Grade PSAT/NMSQT seat. Critical for National Merit qualification.",
-      urgency: "urgent",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-006",
-      sourceEmailSubject: "ACTION REQUIRED: Junior Year PSAT/NMSQT Exam Registration & 9th Grade Field Trip Slips",
-      actionRequired: true
-    },
-    {
-      id: "item-011",
-      childId: "simon",
-      childName: "Simon",
-      childGrade: "Parents Action",
-      title: "Sign & Return 9th Grade Science Field Trip Slip + $15 Fee",
-      course: "Freshman Advisory",
-      teacher: "Oakridge Guidance",
-      type: "action_required",
-      dueDate: getRelativeDate(4, 15, 0),
-      dueText: formatDisplayDate(4, "3:00 PM"),
-      description: "Parent signature required on science center transport waiver and $15 bus fee to homeroom teacher.",
-      urgency: "urgent",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-006",
-      sourceEmailSubject: "ACTION REQUIRED: Junior Year PSAT/NMSQT Exam Registration & 9th Grade Field Trip Slips",
-      actionRequired: true
-    },
-    {
-      id: "item-012",
-      childId: "josie",
-      childName: "Josie",
-      childGrade: "Grade 11",
-      title: "Trig Practice Set (p. 210 #1-27 odd)",
-      course: "Pre-Calculus",
-      teacher: "Mrs. Zhang",
-      type: "homework",
-      dueDate: getRelativeDate(2, 9, 30),
-      dueText: formatDisplayDate(2, "9:30 AM"),
-      description: "Complete textbook practice set on Trigonometric Identities. Bring formula index card for Thursday quiz.",
-      urgency: "urgent",
-      status: "pending",
-      completedAt: null,
-      sourceEmailId: "em-007",
-      sourceEmailSubject: "Pre-Calculus: Weekly Problem Set #5 & Quiz Preparation",
-      actionRequired: false
-    },
-    {
-      id: "item-013",
-      childId: "both",
-      childName: "Family / Both",
+      childName: "Josie CairnsHall",
       childGrade: "School Policy",
-      title: "Electronic Device & Cellphone Policy",
+      schoolId: "edhs",
+      schoolName: "Erin District High School",
+      schoolShortName: "EDHS",
+      title: "Electronic Device & Cellphone Policy (EDHS)",
       course: "School Policy & Guidelines",
-      teacher: "Mrs. Valade",
+      teacher: "Mrs. Lily Valade",
+      room: "Room 106",
       type: "policy",
       dueDate: getRelativeDate(365, 23, 59),
       dueText: "Active Policy • In Effect",
-      description: "Strict no phone policy during instructional time and washroom breaks. Cellphones brought to class at student's own risk. Read thoroughly.",
+      description: "Strict no phone policy during instructional time and washroom breaks at Erin District High School.",
       urgency: "urgent",
       status: "pending",
       completedAt: null,
-      sourceEmailId: "em-008",
-      sourceEmailSubject: "Oakridge High: Electronic Device Policy & Classroom Guidelines",
+      sourceEmailId: "em-004",
+      sourceEmailSubject: "EDHS MCR3U Functions: Electronic Device Policy & Quadratic Review",
       actionRequired: false
     }
   ];

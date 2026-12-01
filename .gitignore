@@ -5,6 +5,8 @@ package-lock.json
 # Local Data Store & Sensitive Credentials
 # Keep your real Gmail credentials and scanned emails safe on your machine!
 data/store.json
+data/.secret.key
+data/*.key
 .env
 .env.local
 .env.*.local

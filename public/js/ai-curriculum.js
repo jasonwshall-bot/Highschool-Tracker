@@ -332,13 +332,13 @@ Commençons par la première question !`,
     ]
   },
 
-  // 5. Grade 9 Canadian Geography (CGC1W) - Ashley Sukhdeo
+  // 5. Grade 9 Canadian Geography (CGC1W)
   GEO_CANADA: {
     id: 'geo_canada',
     match: (text) => /cgc1w|geography|géographie|liaisons|landform|physiographic|ecozone|salle 254/i.test(text),
     title: 'Canadian Geography & Spatial Analysis (CGC1W)',
-    intro: 'Preparation for Mlle Sukhdeo\'s Canadian Geography curriculum, covering Canada\'s landform regions, ecozones, and topographic mapping.',
-    promptTemplate: (item) => `You are Mlle Sukhdeo, the passionate Grade 9 Canadian Geography teacher at Erin District High School.
+    intro: 'Preparation for Ontario Grade 9 Canadian Geography (CGC1W), covering Canada\'s landform regions, ecozones, and topographic mapping.',
+    promptTemplate: (item) => `You are an expert Ontario Grade 9 Canadian Geography (CGC1W) teacher at ${item.schoolName || 'Westside Secondary School'} (UGDSB).
 Simon is working on his geography course: "${item.title}".
 Topic: Canadian physiographic regions, topographic contour lines, ecozones, and demographic analysis.
 Please act as an interactive tutor:
@@ -404,15 +404,15 @@ Ask one question at a time and guide me to full mastery!`,
     ]
   },
 
-  // 6. Grade 9 Exploring Technologies (TGJ1O) - Marc Filion
+  // 6. Grade 9 Exploring Technologies (TGJ1O / TAS1O / TIJ1O)
   TECH_EXPLORING: {
     id: 'tech_exploring',
-    match: (text) => /tgj1o|technolog|humane technology|filion|adobe|graphic/i.test(text),
-    title: 'Exploring Technologies & Digital Ethics (TGJ1O)',
-    intro: 'Preparation for Mr. Filion\'s technological design concepts, Adobe digital workflows, and Humane Technology principles.',
-    promptTemplate: (item) => `You are Mr. Marc Filion, the Exploring Technologies (TGJ1O) teacher at Erin District High School.
+    match: (text) => /tgj1o|tas1o|tij1o|technolog|humane technology|filion|adobe|graphic/i.test(text),
+    title: 'Grade 9 Technology & Digital Design',
+    intro: 'Preparation for Ontario Grade 9 Technology design concepts, digital workflows, and shop safety principles.',
+    promptTemplate: (item) => `You are an expert Grade 9 Technology teacher at ${item.schoolName || 'Westside Secondary School'} (UGDSB).
 Simon is preparing for: "${item.title}".
-Topic: Technological problem-solving process, Center for Humane Technology principles, graphic software concepts (vector vs raster), and safe shop habits.
+Topic: Technological problem-solving process, digital design principles, graphic software concepts (vector vs raster), and safe shop habits.
 Quiz me interactively:
 1. Ask questions on ethical design, attention extraction, and persuasive tech patterns.
 2. Ask technical design questions (vector vs pixel, resolution 72dpi vs 300dpi, color spaces RGB vs CMYK).
@@ -479,9 +479,9 @@ Let's begin with Question 1!`,
     match: () => true,
     title: 'High School Academic Review & AI Tutor',
     intro: 'Curriculum-grounded study questions and AI prompts tailored to your current high school course deliverables.',
-    promptTemplate: (item) => `You are an expert high school academic coach for Ontario secondary students at Erin District High School.
+    promptTemplate: (item) => `You are an expert high school academic coach for Ontario secondary students at ${item.schoolName || 'Upper Grand District School Board (UGDSB)'}.
 The student is preparing for: "${item.title}" in course "${item.course}" (${item.childGrade}).
-Teacher: ${item.teacher || 'EDHS Faculty'}.
+Teacher: ${item.teacher || (item.schoolShortName ? item.schoolShortName + ' Faculty' : 'UGDSB Faculty')}.
 Details: ${item.description || 'General course assessment'}.
 Please act as an active study tutor:
 1. Provide 4 comprehensive diagnostic review questions on the fundamental concepts required for this assignment.

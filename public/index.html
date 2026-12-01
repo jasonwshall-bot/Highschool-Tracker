@@ -19,10 +19,10 @@
     <header class="top-nav" id="main-header">
       <div class="nav-left">
         <div class="brand-badge">
-          <span class="brand-icon">🛡️</span>
+          <span class="brand-icon">🎓</span>
           <div>
-            <h1 class="brand-title">Erin District High School Hub</h1>
-            <p class="brand-subtitle">Upper Grand District School Board • Home of the Raiders</p>
+            <h1 class="brand-title">Family High School Hub</h1>
+            <p class="brand-subtitle" id="brand-subtitle">Upper Grand District School Board • WSS &amp; EDHS</p>
           </div>
         </div>
       </div>
@@ -129,6 +129,59 @@
           </div>
         </div>
 
+        <!-- STWDSTS Bus & Weather + Semester Exam Countdown Strip -->
+        <div class="ops-banners-grid">
+          <!-- STWDSTS Snow Day & Bus Delay Strip -->
+          <div class="card ops-card stwdsts-card" id="stwdsts-card">
+            <div class="ops-card-header">
+              <div class="ops-title-wrap">
+                <span class="ops-icon">🚌</span>
+                <div>
+                  <h4 class="ops-title">STWDSTS Bus &amp; Snow Day Status</h4>
+                  <p class="ops-subtitle" id="stwdsts-notice-text">Checking Wellington-Dufferin Student Transportation...</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-stwdsts" title="Refresh live STWDSTS status">
+                <span>🔄 Check Now</span>
+              </button>
+            </div>
+            <div class="stwdsts-divisions-row" id="stwdsts-divisions-row">
+              <!-- Populated dynamically from /api/stwdsts -->
+            </div>
+            <div class="ops-links-row">
+              <a href="https://stwdsts.ca/bus-cancellations/" target="_blank" rel="noopener noreferrer" class="ops-link-pill">❄️ Bus Cancellations ↗</a>
+              <a href="https://stwdsts.ca/bus-delays/" target="_blank" rel="noopener noreferrer" class="ops-link-pill">⏱️ Live Bus Delays ↗</a>
+              <a href="https://stwdsts.ca/parent-portal/" target="_blank" rel="noopener noreferrer" class="ops-link-pill">🔔 Parent Alerts Portal ↗</a>
+              <span class="ops-checked-at" id="stwdsts-checked-at"></span>
+            </div>
+          </div>
+
+          <!-- Semester 1 Final Exams Countdown & Semester 2 Switcher -->
+          <div class="card ops-card exam-countdown-card" id="exam-countdown-card">
+            <div class="ops-card-header">
+              <div class="ops-title-wrap">
+                <span class="ops-icon">📆</span>
+                <div>
+                  <h4 class="ops-title" id="semester-banner-title">Semester 1 (2026–2027) • Exam Countdown</h4>
+                  <p class="ops-subtitle" id="semester-banner-subtitle">UGDSB Final Evaluations: Jan 26 – Feb 1, 2027 • Sem 2 Starts Feb 4</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-semester-modal" title="Manage Semester Rollover & Archives">
+                <span>🔁 Semester Switcher</span>
+              </button>
+            </div>
+            <div class="exam-countdown-body">
+              <div class="countdown-big-stat">
+                <span class="countdown-days-num" id="exam-days-remaining">--</span>
+                <span class="countdown-days-lbl" id="exam-days-label">days to final exams</span>
+              </div>
+              <div class="exam-upcoming-summary" id="exam-upcoming-summary">
+                <!-- Upcoming exams / culminating assessments count -->
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Metric KPI Cards -->
         <div class="metrics-grid">
           <!-- Simon Summary Card -->
@@ -137,31 +190,31 @@
               <div class="metric-avatar" id="metric-avatar-simon">🎒</div>
               <div class="metric-info">
                 <span class="metric-kid-name">Simon</span>
-                <span class="metric-kid-grade">Grade 9 • Freshman</span>
+                <span class="metric-kid-grade" id="simon-school-subtitle">Grade 9 • Westside Secondary School (WSS)</span>
               </div>
-              <div class="metric-badge simon-badge" id="simon-status-badge">3 Pending</div>
+              <div class="metric-badge simon-badge" id="simon-status-badge">0 Pending</div>
             </div>
             <div class="progress-section">
               <div class="progress-labels">
                 <span>Weekly Completion</span>
-                <span class="progress-percent" id="simon-progress-pct">25%</span>
+                <span class="progress-percent" id="simon-progress-pct">0%</span>
               </div>
               <div class="progress-bar-track">
-                <div class="progress-bar-fill fill-simon" id="simon-progress-bar" style="width: 25%"></div>
+                <div class="progress-bar-fill fill-simon" id="simon-progress-bar" style="width: 0%"></div>
               </div>
             </div>
             <div class="metric-stats">
               <div class="stat-item">
-                <span class="stat-val" id="simon-pending-count">3</span>
+                <span class="stat-val" id="simon-pending-count">0</span>
                 <span class="stat-lbl">To Do</span>
               </div>
               <div class="stat-item">
-                <span class="stat-val" id="simon-completed-count">1</span>
+                <span class="stat-val" id="simon-completed-count">0</span>
                 <span class="stat-lbl">Done</span>
               </div>
               <div class="stat-item">
-                <span class="stat-val" id="simon-tests-count">1</span>
-                <span class="stat-lbl">Upcoming Quiz</span>
+                <span class="stat-val" id="simon-tests-count">0</span>
+                <span class="stat-lbl">Tests / Projects</span>
               </div>
             </div>
           </div>
@@ -172,9 +225,9 @@
               <div class="metric-avatar" id="metric-avatar-josie">🔬</div>
               <div class="metric-info">
                 <span class="metric-kid-name">Josie</span>
-                <span class="metric-kid-grade">Grade 11 • Junior</span>
+                <span class="metric-kid-grade" id="josie-school-subtitle">Grade 11 • Erin District High School (EDHS)</span>
               </div>
-              <div class="metric-badge josie-badge" id="josie-status-badge">5 Pending</div>
+              <div class="metric-badge josie-badge" id="josie-status-badge">0 Pending</div>
             </div>
             <div class="progress-section">
               <div class="progress-labels">
@@ -187,7 +240,7 @@
             </div>
             <div class="metric-stats">
               <div class="stat-item">
-                <span class="stat-val" id="josie-pending-count">5</span>
+                <span class="stat-val" id="josie-pending-count">0</span>
                 <span class="stat-lbl">To Do</span>
               </div>
               <div class="stat-item">
@@ -195,66 +248,26 @@
                 <span class="stat-lbl">Done</span>
               </div>
               <div class="stat-item">
-                <span class="stat-val" id="josie-tests-count">2</span>
-                <span class="stat-lbl">AP Labs / Tests</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- School Announcement & Bulletin: Erin District High School (EDHS) -->
-          <div class="card metric-card card-general card-edhs">
-            <div class="metric-top">
-              <div class="metric-avatar edhs-avatar">🛡️</div>
-              <div class="metric-info">
-                <span class="metric-kid-name">Erin District High School</span>
-                <span class="metric-kid-grade">UGDSB • Home of the Raiders</span>
-              </div>
-              <div class="metric-badge edhs-badge">8:45 AM – 3:15 PM</div>
-            </div>
-            
-            <div class="edhs-contact-bar">
-              <span>📍 14 Boland Dr, Erin, ON</span>
-              <span>📞 (519) 833-9665 <small>(ext. 100)</small></span>
-            </div>
-
-            <!-- Student Council Instagram & UGDSB Portal -->
-            <div class="edhs-social-row">
-              <a href="https://www.instagram.com/edhs.studentcouncil/" target="_blank" rel="noopener noreferrer" class="instagram-pill-link" title="Visit EDHS Student Council Instagram">
-                <span class="ig-icon">📸</span>
-                <span class="ig-handle">@edhs.studentcouncil</span>
-                <span class="ig-badge">Student Council</span>
-                <span class="ig-arrow">↗</span>
-              </a>
-              <a href="https://www.ugdsb.ca/page/erin-district-high-school" target="_blank" rel="noopener noreferrer" class="school-web-link" title="Visit Official School Website">
-                <span>🌐 UGDSB Portal ↗</span>
-              </a>
-            </div>
-
-            <div class="bulletin-highlight" id="bulletin-highlight-box">
-              <div class="bulletin-item">
-                <span class="bulletin-tag">🏃 Cross-Country Team</span>
-                <span class="bulletin-text">Practices daily after school with Mrs. Beukeboom & Mrs. Valade.</span>
-              </div>
-              <div class="bulletin-item">
-                <span class="bulletin-tag">🌈 Alliance of Colour (AOC)</span>
-                <span class="bulletin-text">Meets Thursdays at lunch in Room 108 with Ms. Ovington.</span>
-              </div>
-              <div class="bulletin-item">
-                <span class="bulletin-tag">🌿 Fragrance-Free School</span>
-                <span class="bulletin-text">EDHS is a scent-safe environment. Please avoid wearing scented products.</span>
+                <span class="stat-val" id="josie-tests-count">0</span>
+                <span class="stat-lbl">Tests / Labs</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- EDHS Digital Portals & Learning Tools Launchpad -->
+        <!-- Multi-School Campus Cards (Dynamically Rendered for WSS, EDHS & Any Added Schools) -->
+        <div class="schools-cards-grid" id="schools-cards-grid">
+          <!-- Populated dynamically from /api/schools -->
+        </div>
+
+        <!-- UGDSB Digital Portals & Learning Tools Launchpad -->
         <div class="digital-launchpad-section">
           <div class="launchpad-header">
             <div class="launchpad-title-group">
               <span class="launchpad-icon">🚀</span>
               <div>
-                <h4 class="launchpad-title">EDHS Learning Portals & Academic Tools</h4>
-                <p class="launchpad-subtitle">Single-click access to classroom software, tutoring, and safety passports</p>
+                <h4 class="launchpad-title">UGDSB Learning Portals &amp; Academic Tools</h4>
+                <p class="launchpad-subtitle">Shared board platforms for Westside Secondary (WSS) &amp; Erin District (EDHS)</p>
               </div>
             </div>
             <span class="launchpad-badge">Official UGDSB Platforms</span>
@@ -331,12 +344,20 @@
         <!-- Filter & Search Controls -->
         <div class="filter-toolbar">
           <div class="filter-group">
-            <span class="filter-label">Filter:</span>
+            <span class="filter-label">Student:</span>
             <div class="pill-group" id="parent-child-filters">
               <button class="filter-pill active" data-filter-child="all">All Items</button>
               <button class="filter-pill pill-simon" data-filter-child="simon">Simon Only</button>
               <button class="filter-pill pill-josie" data-filter-child="josie">Josie Only</button>
               <button class="filter-pill" data-filter-child="both">School-wide</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">School:</span>
+            <div class="pill-group" id="parent-school-filters">
+              <button class="filter-pill active" data-filter-school="all">All Schools</button>
+              <!-- Populated dynamically from /api/schools -->
             </div>
           </div>
 
@@ -390,9 +411,9 @@
               <input type="file" id="input-photo-simon" accept="image/*" style="display: none;">
             </div>
             <div>
-              <div class="student-tag">Freshman Dashboard</div>
+              <div class="student-tag">Grade 9 Dashboard</div>
               <h2 class="student-hero-title">Simon's Academic Space</h2>
-              <p class="student-hero-subtitle">Erin District High School (EDHS) • Grade 9 • Canadian Geography & Tech</p>
+              <p class="student-hero-subtitle" id="simon-hero-subtitle">Westside Secondary School (WSS) • Grade 9 • Home of the Thunder</p>
             </div>
           </div>
           <div class="student-hero-stats">
@@ -457,7 +478,7 @@
             <div>
               <div class="student-tag">Junior Year Academic Space</div>
               <h2 class="student-hero-title">Josie's Academic Space</h2>
-              <p class="student-hero-subtitle">Erin District High School (EDHS) • Grade 11 • Functions, Chemistry & French Immersion</p>
+              <p class="student-hero-subtitle" id="josie-hero-subtitle">Erin District High School (EDHS) • Grade 11 • Home of the Raiders</p>
             </div>
           </div>
           <div class="student-hero-stats">
@@ -589,9 +610,12 @@
               </div>
 
               <div class="form-group">
-                <label for="setting-gmail-password">16-Character Gmail App Password</label>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                  <label for="setting-gmail-password">16-Character Gmail App Password</label>
+                  <span class="encryption-badge" id="gmail-encryption-badge" style="display: none;">🔒 Encrypted at rest (AES-256-GCM)</span>
+                </div>
                 <input type="password" id="setting-gmail-password" placeholder="abcd efgh ijkl mnop" class="form-input">
-                <span class="form-help">App Passwords are 16 letters generated by Google. Never use your main account password.</span>
+                <span class="form-help">App Passwords are encrypted with AES-256-GCM before saving to disk. Never use your main account password.</span>
               </div>
 
               <div class="form-row">
@@ -622,6 +646,19 @@
 
               <div class="sync-feedback" id="settings-sync-feedback"></div>
             </form>
+
+            <!-- Gmail Sync Inspector -->
+            <div class="sync-inspector-box" id="sync-inspector-box">
+              <div class="sync-inspector-header">
+                <div>
+                  <h4>🔎 Gmail Sync Inspector</h4>
+                  <p class="sync-inspector-sub" id="sync-inspector-summary">Run a Gmail sync to inspect WSS vs. EDHS email matches and skipped messages.</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-inspector-sync-now">🔄 Sync &amp; Inspect</button>
+              </div>
+              <div class="sync-inspector-stats" id="sync-inspector-stats"></div>
+              <div class="sync-inspector-log" id="sync-inspector-log"></div>
+            </div>
           </div>
 
           <!-- Student Profile & Course Management -->
@@ -636,30 +673,118 @@
 
             <!-- Simon Config -->
             <div class="student-config-box">
-              <div class="student-config-header">
-                <span class="student-icon">🎒</span>
-                <div>
-                  <h4 class="student-config-name">Simon (Grade 9)</h4>
-                  <span class="student-config-tag">Freshman Track</span>
+              <div class="student-config-header" style="justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <span class="student-icon">🎒</span>
+                  <div>
+                    <h4 class="student-config-name">Simon (Grade 9)</h4>
+                    <span class="student-config-tag" id="simon-config-school-tag">Westside Secondary School (WSS)</span>
+                  </div>
+                </div>
+                <div class="student-school-picker">
+                  <label for="setting-simon-school" style="font-size: 0.75rem; color: var(--text-secondary); margin-right: 0.4rem;">Active School:</label>
+                  <select id="setting-simon-school" class="form-input form-input-sm"></select>
                 </div>
               </div>
               <div class="classes-pills" id="simon-classes-display">
                 <!-- Course badges -->
               </div>
+              <form class="inline-course-form" id="form-add-course-simon">
+                <input type="text" id="course-name-simon" class="form-input form-input-xs" placeholder="Course (e.g. Grade 9 Math MTH1W)" required>
+                <input type="text" id="course-teacher-simon" class="form-input form-input-xs" placeholder="Teacher name">
+                <input type="text" id="course-room-simon" class="form-input form-input-xs" placeholder="Room" style="max-width: 90px;">
+                <input type="email" id="course-email-simon" class="form-input form-input-xs" placeholder="Teacher email (optional)">
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add</button>
+              </form>
             </div>
 
             <!-- Josie Config -->
             <div class="student-config-box">
-              <div class="student-config-header">
-                <span class="student-icon">🔬</span>
-                <div>
-                  <h4 class="student-config-name">Josie (Grade 11)</h4>
-                  <span class="student-config-tag">Junior AP Track</span>
+              <div class="student-config-header" style="justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <span class="student-icon">🔬</span>
+                  <div>
+                    <h4 class="student-config-name">Josie (Grade 11)</h4>
+                    <span class="student-config-tag" id="josie-config-school-tag">Erin District High School (EDHS)</span>
+                  </div>
+                </div>
+                <div class="student-school-picker">
+                  <label for="setting-josie-school" style="font-size: 0.75rem; color: var(--text-secondary); margin-right: 0.4rem;">Active School:</label>
+                  <select id="setting-josie-school" class="form-input form-input-sm"></select>
                 </div>
               </div>
               <div class="classes-pills" id="josie-classes-display">
                 <!-- Course badges -->
               </div>
+              <form class="inline-course-form" id="form-add-course-josie">
+                <input type="text" id="course-name-josie" class="form-input form-input-xs" placeholder="Course (e.g. Grade 11 Biology SBI3U)" required>
+                <input type="text" id="course-teacher-josie" class="form-input form-input-xs" placeholder="Teacher name">
+                <input type="text" id="course-room-josie" class="form-input form-input-xs" placeholder="Room" style="max-width: 90px;">
+                <input type="email" id="course-email-josie" class="form-input form-input-xs" placeholder="Teacher email (optional)">
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add</button>
+              </form>
+            </div>
+
+            <!-- Teacher Directory Manager -->
+            <div class="utility-box" id="teachers-management-box" style="margin-top: 1.25rem;">
+              <h4>👩‍🏫 Teacher Directory Manager (WSS &amp; EDHS)</h4>
+              <p>Teachers auto-discovered from Gmail appear here—or add/remove teachers manually for one-click Contact Teacher drafts.</p>
+              <div id="settings-teachers-list" class="settings-schools-list">
+                <!-- Dynamically populated -->
+              </div>
+              <form id="form-add-teacher" class="inline-course-form" style="margin-top: 0.75rem;">
+                <select id="new-teacher-student" class="form-input form-input-xs" style="max-width: 115px;">
+                  <option value="simon">Simon (WSS)</option>
+                  <option value="josie">Josie (EDHS)</option>
+                </select>
+                <input type="text" id="new-teacher-name" class="form-input form-input-xs" placeholder="Teacher name" required>
+                <input type="text" id="new-teacher-course" class="form-input form-input-xs" placeholder="Course (e.g. MTH1W)">
+                <input type="text" id="new-teacher-room" class="form-input form-input-xs" placeholder="Room" style="max-width: 90px;">
+                <input type="email" id="new-teacher-email" class="form-input form-input-xs" placeholder="teacher@ugdsb.on.ca">
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add Teacher</button>
+              </form>
+            </div>
+
+            <!-- Multi-School Management -->
+            <div class="utility-box" id="schools-management-box" style="margin-top: 1.25rem;">
+              <h4>🏫 Configured Schools (Multi-School Gmail Routing)</h4>
+              <p>Add or manage schools so Gmail automatically matches emails, teachers, and Google Classroom courses to the right school and student.</p>
+              <div id="settings-schools-list" class="settings-schools-list">
+                <!-- Dynamically populated -->
+              </div>
+              <form id="form-add-school" class="add-school-form" style="margin-top: 1rem;">
+                <div class="form-row">
+                  <div class="form-group form-col">
+                    <label for="new-school-name">School Name</label>
+                    <input type="text" id="new-school-name" class="form-input" placeholder="e.g. Orangeville District Secondary School" required>
+                  </div>
+                  <div class="form-group" style="width: 110px;">
+                    <label for="new-school-short">Short Code</label>
+                    <input type="text" id="new-school-short" class="form-input" placeholder="ODSS" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group form-col">
+                    <label for="new-school-url">Website URL</label>
+                    <input type="url" id="new-school-url" class="form-input" placeholder="https://www.ugdsb.ca/o/...">
+                  </div>
+                  <div class="form-group form-col">
+                    <label for="new-school-phone">Phone / Attendance</label>
+                    <input type="text" id="new-school-phone" class="form-input" placeholder="(519) 555-1234">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group form-col">
+                    <label for="new-school-address">Address</label>
+                    <input type="text" id="new-school-address" class="form-input" placeholder="Street, Town, ON">
+                  </div>
+                  <div class="form-group form-col">
+                    <label for="new-school-patterns">Email Match Keywords (comma-separated)</label>
+                    <input type="text" id="new-school-patterns" class="form-input" placeholder="e.g. orangeville, odss, odss@ugdsb.on.ca">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add School</button>
+              </form>
             </div>
 
             <!-- Reset & Wipe Data Utilities -->
@@ -701,8 +826,9 @@
       <div class="modal-body">
         <div class="template-selector-bar">
           <span>Try a sample template:</span>
-          <button class="template-btn" id="tpl-summary-josie">Josie Weekly Summary</button>
-          <button class="template-btn" id="tpl-summary-simon">Simon Weekly Summary</button>
+          <button class="template-btn" id="tpl-summary-simon">Simon Weekly Summary (WSS)</button>
+          <button class="template-btn" id="tpl-wss-update">Westside School Update (WSS)</button>
+          <button class="template-btn" id="tpl-summary-josie">Josie Weekly Summary (EDHS)</button>
           <button class="template-btn" id="tpl-policy">Device Policy</button>
         </div>
 
@@ -756,9 +882,15 @@
             <div class="form-group form-col">
               <label for="task-child">Assign To</label>
               <select id="task-child" class="form-input">
-                <option value="simon">Simon (Grade 9)</option>
-                <option value="josie">Josie (Grade 11)</option>
+                <option value="simon">Simon (Grade 9 • WSS)</option>
+                <option value="josie">Josie (Grade 11 • EDHS)</option>
                 <option value="both">Family / Both</option>
+              </select>
+            </div>
+            <div class="form-group form-col">
+              <label for="task-school">School</label>
+              <select id="task-school" class="form-input">
+                <!-- Populated dynamically from /api/schools -->
               </select>
             </div>
             <div class="form-group form-col">
@@ -907,8 +1039,8 @@
         <div class="modal-title-group">
           <span class="modal-icon">✉️</span>
           <div>
-            <h3 class="modal-title">EDHS Teacher Directory & Absence Notice Hub</h3>
-            <p class="modal-subtitle">One-click parent communication pre-formatted with student details & course codes</p>
+            <h3 class="modal-title">Multi-School Teacher Directory &amp; Absence Notice Hub</h3>
+            <p class="modal-subtitle">One-click parent communication across Westside Secondary (WSS) &amp; Erin District (EDHS)</p>
           </div>
         </div>
         <button class="modal-close" id="btn-close-teacher-modal">&times;</button>
@@ -1040,7 +1172,7 @@
 
         <!-- Classroom & Teacher Context -->
         <div class="detail-section" style="margin-top: 1rem;">
-          <h4 class="detail-section-heading" style="font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">🏫 EDHS Faculty & Room Context</h4>
+          <h4 class="detail-section-heading" style="font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">🏫 School, Faculty &amp; Room Context</h4>
           <div class="detail-teacher-grid" id="detail-teacher-grid" style="background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 1rem 1.15rem;">
             <!-- Teacher info, Room number, Absence protocol -->
           </div>
@@ -1065,6 +1197,60 @@
             </button>
           </div>
           <button type="button" class="btn btn-secondary" id="btn-detail-close-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL 7: SEMESTER SWITCHER & ARCHIVE HUB     -->
+  <!-- ============================================ -->
+  <div class="modal-backdrop" id="modal-semester">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🔁</span>
+          <div>
+            <h3 class="modal-title">Academic Calendar, Exam Dates &amp; Semester Rollover</h3>
+            <p class="modal-subtitle">Manage UGDSB exam dates, roll over cleanly to Semester 2, and browse archived semesters</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-semester-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-academic-calendar" class="settings-form" style="margin-bottom: 1.25rem;">
+          <div class="form-row">
+            <div class="form-group form-col">
+              <label for="cal-active-semester">Active Semester</label>
+              <select id="cal-active-semester" class="form-input">
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+              </select>
+            </div>
+            <div class="form-group form-col">
+              <label for="cal-exam-start">Exam Period Start</label>
+              <input type="date" id="cal-exam-start" class="form-input">
+            </div>
+            <div class="form-group form-col">
+              <label for="cal-exam-end">Exam Period End</label>
+              <input type="date" id="cal-exam-end" class="form-input">
+            </div>
+            <div class="form-group form-col">
+              <label for="cal-sem2-start">Semester 2 Start</label>
+              <input type="date" id="cal-sem2-start" class="form-input">
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <button type="submit" class="btn btn-secondary btn-sm">💾 Save Calendar Dates</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-trigger-rollover">📦 Archive Current Semester &amp; Start Next Semester</button>
+          </div>
+        </form>
+
+        <div class="archived-semesters-section">
+          <h4 style="font-size: 0.9rem; margin-bottom: 0.65rem; color: #f8fafc;">📚 Archived Semesters</h4>
+          <div id="archived-semesters-list">
+            <!-- Dynamically populated -->
+          </div>
         </div>
       </div>
     </div>

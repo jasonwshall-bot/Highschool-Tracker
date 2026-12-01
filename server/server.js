@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { StorageService } from "./storage.js";
 import { EmailService } from "./emailService.js";
+import { StwdstsService } from "./stwdstsService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,7 @@ app.use(express.static(path.join(__dirname, "../public")));
 
 const storage = new StorageService();
 const emailService = new EmailService(storage);
+const stwdstsService = new StwdstsService();
 
 // Start background poller
 emailService.startPolling();
@@ -79,12 +81,49 @@ app.post("/api/kids/:id/photo", (req, res) => {
   }
 });
 
+// 2b. Schools endpoints (Multi-School Management)
+app.get("/api/schools", (req, res) => {
+  res.json(storage.getSchools());
+});
+
+app.post("/api/schools", (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: "School name is required" });
+    }
+    const created = storage.addSchool(req.body);
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put("/api/schools/:id", (req, res) => {
+  const updated = storage.updateSchool(req.params.id, req.body);
+  if (updated) {
+    res.json(updated);
+  } else {
+    res.status(404).json({ error: "School not found" });
+  }
+});
+
+app.delete("/api/schools/:id", (req, res) => {
+  const deleted = storage.deleteSchool(req.params.id);
+  if (deleted) {
+    res.json({ success: true, id: req.params.id });
+  } else {
+    res.status(400).json({ error: "Cannot delete school (not found or last remaining school)" });
+  }
+});
+
 // 3. Items / Assignments endpoints
 app.get("/api/items", (req, res) => {
   try {
-    const { childId, type, status, search, actionRequired } = req.query;
+    const { childId, schoolId, type, status, search, actionRequired } = req.query;
     const filters = {
       childId,
+      schoolId,
       type,
       status,
       search,
@@ -203,24 +242,27 @@ app.get("/api/calendar/export.ics", (req, res) => {
     let ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Upper Grand District School Board//EDHS Academic Hub//EN",
+      "PRODID:-//Upper Grand District School Board//Family Academic Hub//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
-      "X-WR-CALNAME:EDHS Deadlines - Simon & Josie",
+      "X-WR-CALNAME:UGDSB Deadlines - Simon (WSS) & Josie (EDHS)",
       "X-WR-TIMEZONE:America/Toronto"
     ];
 
     for (const item of items) {
       const dueDate = item.dueDate ? new Date(item.dueDate) : new Date(now.getTime() + 86400000 * 2);
       const startDate = new Date(dueDate.getTime() - 3600000); // 1 hour before due
+      const schoolTag = item.schoolShortName ? `[${item.schoolShortName}] ` : "";
       const childTag = item.childName ? `[${item.childName}] ` : "";
-      const location = item.room || (item.childId === "simon" ? "Salle 254, EDHS" : "Room 223, EDHS");
-      const summary = `${childTag}${item.title} (${item.course || "EDHS"})`;
-      const description = `Teacher: ${item.teacher || "EDHS Faculty"}\\nType: ${item.type || "Academic"}\\nDetails: ${(item.description || "").replace(/\r?\n/g, " ").replace(/[,;]/g, "\\$&")}`;
+      const location = item.room
+        ? `${item.room}${item.schoolShortName && !item.room.includes(item.schoolShortName) ? `, ${item.schoolShortName}` : ""}`
+        : (item.schoolName || "UGDSB Secondary School");
+      const summary = `${childTag}${schoolTag}${item.title} (${item.course || item.schoolShortName || "UGDSB"})`;
+      const description = `School: ${item.schoolName || "UGDSB"}\\nTeacher: ${item.teacher || "School Faculty"}\\nType: ${item.type || "Academic"}\\nDetails: ${(item.description || "").replace(/\r?\n/g, " ").replace(/[,;]/g, "\\$&")}`;
 
       ics.push(
         "BEGIN:VEVENT",
-        `UID:${item.id || Math.random().toString(36).substring(2)}@edhs.hub`,
+        `UID:${item.id || Math.random().toString(36).substring(2)}@ugdsb.familyhub`,
         `DTSTAMP:${nowStr}`,
         `DTSTART:${formatIcsDate(startDate)}`,
         `DTEND:${formatIcsDate(dueDate)}`,
@@ -241,72 +283,92 @@ app.get("/api/calendar/export.ics", (req, res) => {
     const icsContent = ics.join("\r\n");
 
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="edhs_academic_calendar.ics"');
+    res.setHeader("Content-Disposition", 'attachment; filename="family_highschool_calendar.ics"');
     res.send(icsContent);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 9. EDHS Teacher Directory & Absence Protocols
+// 9. Multi-School Teacher Directory & Absence Protocols (Dynamic + Auto-Discovered)
 app.get("/api/teachers", (req, res) => {
-  res.json([
-    {
-      id: "valade",
-      name: "Mrs. Lily Valade",
-      role: "Functions Teacher & Cross-Country Coach",
-      course: "Grade 11 Functions (MCR3U)",
-      section: "MCR3U_A_EDHS_2627",
-      room: "Room 106",
-      email: "lily.valade@ugdsb.on.ca",
-      studentId: "josie",
-      protocol: "Strict test excuse policy: Parents must email Mrs. Valade directly to excuse student if unexpectedly absent on test day."
-    },
-    {
-      id: "millen",
-      name: "Ms. Megan Millen",
-      role: "Science / Chemistry Teacher",
-      course: "Grade 11 Chemistry (SCH3U)",
-      section: "SCH3U_B_EDHS_2627",
-      room: "Room 223 (Chemistry Lab)",
-      email: "megan.millen@ugdsb.on.ca",
-      studentId: "josie",
-      protocol: "Mandatory Safety Passport: Complete on BrightSpace (code SCH3U-b-2627Sem1-SSP) and return signed safety sheet before lab work."
-    },
-    {
-      id: "ovington",
-      name: "Ms. Laura Ovington",
-      role: "French Immersion Teacher & AOC Lead",
-      course: "Grade 11 French Immersion (FIF3U)",
-      section: "FIF3U_A_EDHS_2627",
-      room: "Room 108",
-      email: "laura.ovington@ugdsb.on.ca",
-      studentId: "josie",
-      protocol: "Alliance of Colour (AOC) meetings Thursdays at lunch in Room 108."
-    },
-    {
-      id: "sukhdeo",
-      name: "Mlle Ashley Sukhdeo",
-      role: "Canadian Geography Teacher",
-      course: "Grade 9 Canadian Geography (CGC1W)",
-      section: "CGC1W_FB_EDHS_2627",
-      room: "Salle 254",
-      email: "ashley.sukhdeo@ugdsb.on.ca",
-      studentId: "simon",
-      protocol: "Period 2 (10h25 - 11h40). Required materials: pens, pencils, eraser, binder paper."
-    },
-    {
-      id: "filion",
-      name: "Mr. Marc Filion",
-      role: "Exploring Technologies Teacher",
-      course: "Grade 9 Exploring Technologies (TGJ1O)",
-      section: "TGJ1O_FA_EDHS_2627",
-      room: "Tech Wing / Rm 112",
-      email: "marc.filion@ugdsb.on.ca",
-      studentId: "simon",
-      protocol: "Adheres to Center for Humane Technology ethics and shop safety standards."
-    }
-  ]);
+  const { studentId, schoolId } = req.query;
+  res.json(storage.getTeachers({ studentId, schoolId }));
+});
+
+app.post("/api/teachers", (req, res) => {
+  try {
+    const created = storage.addTeacher(req.body);
+    if (!created) return res.status(400).json({ error: "Teacher name is required" });
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete("/api/teachers/:id", (req, res) => {
+  const ok = storage.deleteTeacher(req.params.id);
+  if (ok) res.json({ success: true, id: req.params.id });
+  else res.status(404).json({ error: "Teacher not found" });
+});
+
+// 10. Course Editor for Student Profiles
+app.post("/api/kids/:id/courses", (req, res) => {
+  try {
+    const updated = storage.addKidCourse(req.params.id, req.body);
+    if (!updated) return res.status(400).json({ error: "Student not found or course name missing" });
+    res.status(201).json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete("/api/kids/:id/courses/:index", (req, res) => {
+  const updated = storage.removeKidCourse(req.params.id, req.params.index);
+  if (updated) res.json(updated);
+  else res.status(404).json({ error: "Student or course not found" });
+});
+
+// 11. STWDSTS Snow Day & Bus Delay Monitor (Division 4 WSS & Division 2 EDHS)
+app.get("/api/stwdsts", async (req, res) => {
+  try {
+    const force = req.query.refresh === "true";
+    const status = await stwdstsService.getStatus(force);
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 12. Academic Calendar, Exam Countdown & Semester Rollover / Archive
+app.get("/api/semesters", (req, res) => {
+  res.json({
+    academicCalendar: storage.getAcademicCalendar(),
+    archivedSemesters: storage.getArchivedSemesters()
+  });
+});
+
+app.put("/api/semesters/calendar", (req, res) => {
+  try {
+    const updated = storage.updateAcademicCalendar(req.body);
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/semesters/rollover", (req, res) => {
+  try {
+    const result = storage.rolloverSemester(req.body || {});
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 13. Gmail Sync Inspector Report
+app.get("/api/sync/report", (req, res) => {
+  res.json(storage.getSyncReport() || { empty: true });
 });
 
 // Fallback to SPA index.html
@@ -316,8 +378,9 @@ app.get("*", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`=======================================================`);
-  console.log(`🎓 Oakridge Family High School Dashboard Running`);
-  console.log(`👨‍👩‍👧‍👦 Simon (Grade 9) & Josie (Grade 11)`);
+  console.log(`🎓 UGDSB Multi-School Family Academic Hub Running`);
+  console.log(`⚡ Simon (Grade 9 • Westside Secondary School - WSS)`);
+  console.log(`🛡️ Josie (Grade 11 • Erin District High School - EDHS)`);
   console.log(`🌐 Dashboard URL: http://localhost:${PORT}`);
   console.log(`=======================================================`);
 });
